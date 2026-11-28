@@ -40,6 +40,7 @@ js/
   hints.js            indice en deux temps : où regarder, puis raisonnement pas à pas (FR et EN)
   i18n.js             textes de l'interface en français et en anglais
   stats.js            statistiques du joueur (série, essais, temps, erreurs)
+  sound.js            bruitages chiptune synthétisés (Web Audio, aucun fichier)
   rules.js            règles et états de case
   sprites.js          sprites pixel en SVG
   storage.js          sauvegarde locale versionnée (migrate)

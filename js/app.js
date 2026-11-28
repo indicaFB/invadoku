@@ -5,6 +5,7 @@ import { findHint } from "./hints.js";
 import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG } from "./sprites.js";
 import { loadState, saveState, defaultState } from "./storage.js";
 import { explode } from "./fx.js";
+import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
 import { newRun, recordWin, summary, formatTime, currentStreak, HISTORY } from "./stats.js";
 
@@ -118,6 +119,9 @@ function renderHUD() {
   $("learningState").textContent = S.learning ? "ON" : "OFF";
   $("learningState").classList.toggle("on", S.learning);
   $("btnLearning").setAttribute("aria-checked", String(S.learning));
+  $("soundState").textContent = S.sound ? "ON" : "OFF";
+  $("soundState").classList.toggle("on", S.sound);
+  $("btnSound").setAttribute("aria-checked", String(S.sound));
 }
 
 let toastTimer;
@@ -131,6 +135,7 @@ function toast(msg) {
 /* ---------- Coups ---------- */
 function place(i) {
   const G = S.game;
+  play("found");
   G.cells[i] = INVADER;
   G.err = G.err.filter(e => e !== i);
   renderCell(i); renderHUD(); save();
@@ -153,6 +158,7 @@ function attempt(i) {
   if (G.hearts <= 0) return;
   if (isSolution(P, i)) { S.stats.invadersFound++; place(i); return; }
   G.run.errors++;
+  play("error");
   G.hearts--;
   G.cells[i] = LOCKED;
   G.err.push(i);
@@ -166,6 +172,7 @@ function attempt(i) {
 // Change l'état d'une case avec un petit flash.
 function setCell(i, state) {
   S.game.cells[i] = state;
+  play(state === CROSS ? "cross" : "erase");
   renderCell(i);
   const d = cellEls[i];
   d.classList.remove("tap"); void d.offsetWidth; d.classList.add("tap");
@@ -188,6 +195,7 @@ function tap(i) {
   if (s === EMPTY) { setCell(i, CROSS); save(); }
   else if (s === CROSS) { setCell(i, EMPTY); save(); }
   else if (s === LOCKED) {
+    play("deny");
     const d = cellEls[i];
     d.classList.remove("err"); void d.offsetWidth; d.classList.add("err");
     setTimeout(() => renderCell(i), 400);
@@ -256,6 +264,7 @@ function setPanel({ title, look, steps = null, tip = null, stage }) {
   document.body.classList.add("hint-open");
 }
 function showLook(h) {
+  play("hint");
   clearHint();
   h.focus.forEach(i => cellEls[i].classList.add("focus"));
   grid.classList.add("has-focus");
@@ -273,6 +282,7 @@ function checkFollow() {
   if (!followHint || !S.game || followHint.level !== S.level) return;
   if (!hintApplied(followHint.hint, S.game.cells)) return;
   toast(t("hint.applied"));
+  play("applied");
   followHint = null;
 }
 function showSteps(h) {
@@ -336,11 +346,13 @@ function win() {
     $("next").onclick = () => { closeModal(); startLevel(S.level); };
     $("winStats").onclick = () => showStats(show); // « Compris » ramène à cette fenêtre
   };
-  if (perfect && !reducedMotion()) setTimeout(show, explode($("fx"), invaders));
-  else show();
+  const showWithFanfare = () => { play("win"); show(); };
+  if (perfect && !reducedMotion()) setTimeout(showWithFanfare, explode($("fx"), invaders, () => play("boom")));
+  else setTimeout(showWithFanfare, 150);
 }
 
 function lose() {
+  play("lose");
   openModal(`<h2>${t("lose.title")}</h2><p class="small">${t("lose.text")}</p>
     <button class="btn" id="retry">${t("lose.retry", { n: S.level })}</button>`, { lock: true });
   $("retry").onclick = () => { closeModal(); newGame({ retry: true }); render(); };
@@ -349,7 +361,7 @@ function lose() {
 /* ---------- Menu ---------- */
 const menu = $("menu"), btnMenu = $("btnMenu");
 function setMenu(open) { menu.hidden = !open; btnMenu.setAttribute("aria-expanded", String(open)); }
-btnMenu.onclick = e => { e.stopPropagation(); setMenu(menu.hidden); };
+btnMenu.onclick = e => { e.stopPropagation(); play("tick"); setMenu(menu.hidden); };
 document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".menu-wrap")) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
@@ -362,8 +374,17 @@ function showRules(onClose) {
 }
 $("btnRules").onclick = () => showRules();
 
+$("btnSound").onclick = () => {
+  setMenu(false);
+  S.sound = !S.sound;
+  setSoundEnabled(S.sound);
+  save(); renderHUD();
+  play("tick");
+};
+
 $("btnLearning").onclick = () => {
   setMenu(false);
+  play("tick");
   S.learning = !S.learning;
   save(); renderHUD();
   toast(t(S.learning ? "learning.on" : "learning.off"));
@@ -446,6 +467,7 @@ function setupSplash(firstVisit) {
     const sp = $("splash");
     sp.classList.add("out");
     startTimer();
+    play("start");
     if (!firstVisit) reveal();
     setTimeout(() => { sp.hidden = true; if (firstVisit) showRules(reveal); }, 350);
   };
@@ -469,6 +491,7 @@ function applyLang() {
 /* ---------- Démarrage ---------- */
 hydrateIcons();
 setLang(S.lang || detectLang());
+setSoundEnabled(S.sound);
 startLevel(S.level, { animate: false }); // la vague part quand l'écran d'accueil se ferme
 setupSplash(S.level === 1 && S.game.cells.every(s => s === EMPTY));
 applyLang();

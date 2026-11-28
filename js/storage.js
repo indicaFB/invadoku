@@ -13,6 +13,7 @@ export const defaultState = () => ({
   learning: false, // mode Learning : indices illimités
   lang: null,      // "fr" | "en" ; null = langue du navigateur
   stats: emptyStats(),
+  sound: true,
   game: null, // { sig, level, cells, err, hearts }
 });
 
@@ -25,6 +26,7 @@ export function migrate(raw) {
   s.schema = SCHEMA;
   s.learning = raw.learning === true;
   s.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : null;
+  s.sound = raw.sound !== false;
   const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
   s.stats = { ...emptyStats(), ...st, streak: { ...emptyStats().streak, ...(st.streak || {}) }, time: { ...(st.time || {}) } };
   s.level = Math.max(1, s.level | 0);

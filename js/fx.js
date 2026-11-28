@@ -2,7 +2,8 @@
 const POP = ["#FFE14D", "#FF4D8D", "#4DE1FF", "#7CFF6B", "#B98CFF", "#FF8A3D", "#FFFFFF"];
 export const STAGGER = 220; // ms entre deux envahisseurs
 
-export function explode(canvas, invaderEls) {
+// onBurst(k) est appelé au moment où le k-ième envahisseur éclate (bruitage).
+export function explode(canvas, invaderEls, onBurst) {
   const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr;
   const ctx = canvas.getContext("2d");
@@ -12,7 +13,7 @@ export function explode(canvas, invaderEls) {
   invaderEls.forEach((d, k) => {
     const t0 = k * STAGGER;
     const b = d.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, u = b.width;
-    setTimeout(() => { d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 500); }, t0);
+    setTimeout(() => { d.classList.add("flash"); onBurst?.(k); setTimeout(() => d.classList.remove("flash"), 500); }, t0);
     rings.push({ x: cx, y: cy, r: u * 0.2, max: u * 2.2, t0, life: 1 });
     flashes.push({ x: cx, y: cy, u, t0 });
     for (let n = 0; n < 70; n++) {

@@ -6,7 +6,7 @@ export const LANGS = ["fr", "en"];
 const STRINGS = {
   fr: {
     "app.description": "Puzzle logique en pixel art : un envahisseur par ligne, colonne et zone.",
-    "menu": "Menu", "menu.rules": "Règles", "menu.learning": "Mode Learning", "menu.settings": "Réglages",
+    "menu": "Menu", "menu.rules": "Règles", "menu.learning": "Mode Learning", "menu.settings": "Réglages", "menu.sound": "Son",
     "hud.lives": "Vies", "hud.found": "Envahisseurs trouvés", "hud.learning": "Learning",
     "level.short": "#{n}",
     "diff.label": "Difficulté : {d}", "diff.0": "facile", "diff.1": "moyenne", "diff.2": "difficile",
@@ -26,7 +26,7 @@ const STRINGS = {
     "rules.4": "Glissez le doigt pour poser ou retirer des croix en série.",
     "rules.5": "Un envahisseur mal placé coûte une vie. 3 vies par niveau. Sans faute, les envahisseurs explosent.",
     "rules.6": "<b>Indice</b> montre d'abord où regarder, puis le raisonnement pas à pas.",
-    "rules.7": "<b>Mode Learning</b> (menu) : indices illimités pour apprendre les déductions.",
+    "rules.7": "<b>Mode Learning</b> (menu) : indices illimités pour apprendre les déductions. Le son se coupe aussi dans le menu.",
     "settings.title": "Réglages", "settings.goto": "Aller au niveau (max {n})", "settings.go": "Valider",
     "settings.restart": "Recommencer ce niveau", "settings.reset": "Réinitialiser la progression",
     "settings.confirm": "Tout effacer : niveaux, indices et stats ?", "settings.cancel": "Annuler", "settings.erase": "Effacer",
@@ -45,7 +45,7 @@ const STRINGS = {
   },
   en: {
     "app.description": "Pixel-art logic puzzle: one invader per row, column and zone.",
-    "menu": "Menu", "menu.rules": "Rules", "menu.learning": "Learning mode", "menu.settings": "Settings",
+    "menu": "Menu", "menu.rules": "Rules", "menu.learning": "Learning mode", "menu.settings": "Settings", "menu.sound": "Sound",
     "hud.lives": "Lives", "hud.found": "Invaders found", "hud.learning": "Learning",
     "level.short": "#{n}",
     "diff.label": "Difficulty: {d}", "diff.0": "easy", "diff.1": "medium", "diff.2": "hard",
@@ -65,7 +65,7 @@ const STRINGS = {
     "rules.4": "Drag your finger to add or remove several crosses.",
     "rules.5": "A misplaced invader costs a life. 3 lives per level. Flawless levels make the invaders explode.",
     "rules.6": "<b>Hint</b> first shows where to look, then the reasoning step by step.",
-    "rules.7": "<b>Learning mode</b> (menu): unlimited hints to learn the deductions.",
+    "rules.7": "<b>Learning mode</b> (menu): unlimited hints to learn the deductions. Sound can be turned off in the menu too.",
     "settings.title": "Settings", "settings.goto": "Go to level (max {n})", "settings.go": "Go",
     "settings.restart": "Restart this level", "settings.reset": "Reset progress",
     "settings.confirm": "Erase everything: levels, hints and stats?", "settings.cancel": "Cancel", "settings.erase": "Erase",
