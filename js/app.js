@@ -116,8 +116,6 @@ function renderHUD() {
   $("cHint").textContent = S.learning ? "∞" : S.bonus.hint;
   $("bHint").classList.toggle("empty", !S.learning && !S.bonus.hint);
   $("learnTag").hidden = !S.learning;
-  $("learningState").textContent = S.learning ? "ON" : "OFF";
-  $("learningState").classList.toggle("on", S.learning);
   $("btnLearning").setAttribute("aria-checked", String(S.learning));
   $("soundState").textContent = S.sound ? "ON" : "OFF";
   $("soundState").classList.toggle("on", S.sound);
@@ -383,7 +381,6 @@ $("btnSound").onclick = () => {
 };
 
 $("btnLearning").onclick = () => {
-  setMenu(false);
   play("tick");
   S.learning = !S.learning;
   save(); renderHUD();
