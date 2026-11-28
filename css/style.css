@@ -38,7 +38,14 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 .menu button svg{width:18px;height:18px;color:var(--accent)}
 .menu .pill{margin-left:auto;font:700 11px/1 var(--font-body);letter-spacing:.06em;padding:4px 7px;border-radius:6px;background:var(--line);color:var(--muted)}
 .menu .pill.on{background:var(--accent);color:var(--on-accent)}
-.learn-tag{font:700 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:3px 6px}
+/* Learning : interrupteur et libellé réunis dans l'en-tête. Éteint = discret, allumé = violet. */
+.learn-chip{display:flex;align-items:center;gap:6px;font:700 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 7px 4px 5px;cursor:pointer}
+.learn-chip .sw{position:relative;width:22px;height:12px;background:var(--line);border-radius:2px}
+.learn-chip .knob{position:absolute;top:2px;left:2px;width:8px;height:8px;background:var(--muted);transition:left .15s steps(3)}
+.learn-chip[aria-checked="true"]{color:var(--accent);border-color:var(--accent)}
+.learn-chip[aria-checked="true"] .sw{background:var(--accent)}
+.learn-chip[aria-checked="true"] .knob{left:12px;background:var(--on-accent)}
 .status{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
 .cell.flash{animation:cellflash .5s steps(4)}
@@ -107,12 +114,6 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .bonus .badge{position:absolute;top:-8px;right:4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--danger);color:#fff;
   font:700 14px/26px var(--font-body);text-align:center;border:2px solid var(--bg);font-variant-numeric:tabular-nums}
 .bonus.empty{opacity:.45}
-/* Interrupteur Learning, à côté d'Indice : rail pixel, curseur à droite quand activé */
-.learn-toggle .sw{position:relative;width:38px;height:20px;background:var(--line);border-radius:4px;transition:background .15s}
-.learn-toggle .knob{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:2px;background:var(--muted);transition:left .15s steps(3),background .15s}
-.learn-toggle[aria-checked="true"] .sw{background:var(--accent)}
-.learn-toggle[aria-checked="true"] .knob{left:21px;background:var(--on-accent)}
-.learn-toggle[aria-checked="true"]{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--bg);
   padding:10px 16px;border-radius:10px;font-weight:500;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-version="0.8.1">
+<html lang="fr" data-version="0.8.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,7 +20,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="lvl-line"><h1 id="lvl">#1</h1><span class="diff-icon" id="diff" role="img"></span><span class="learn-tag" id="learnTag" data-i18n="hud.learning" hidden>Learning</span></div>
+    <div class="lvl-line"><h1 id="lvl">#1</h1><span class="diff-icon" id="diff" role="img"></span><button class="learn-chip" id="btnLearning" role="switch" aria-checked="false"><span class="sw"><span class="knob"></span></span><span data-i18n="hud.learning">Learning</span></button></div>
     <div class="menu-wrap">
       <button class="icon-btn" id="btnMenu" data-i18n-aria="menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span data-pix="menu"></span></button>
       <div class="menu" id="menu" hidden>
@@ -51,7 +51,6 @@
   </div>
   <div class="bonuses">
     <button class="bonus" id="bHint"><span class="tile"><span data-pix="bulb"></span></span><span class="badge" id="cHint">0</span><span data-i18n="hint">Indice</span></button>
-    <button class="bonus learn-toggle" id="btnLearning" role="switch" aria-checked="false"><span class="tile"><span class="sw"><span class="knob"></span></span></span><span data-i18n="hud.learning">Learning</span></button>
   </div>
 </div>
 <div class="splash" id="splash">

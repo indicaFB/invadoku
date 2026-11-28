@@ -115,7 +115,6 @@ function renderHUD() {
   [...$("counter").children].forEach((el, k) => el.classList.toggle("off", k >= placed));
   $("cHint").textContent = S.learning ? "∞" : S.bonus.hint;
   $("bHint").classList.toggle("empty", !S.learning && !S.bonus.hint);
-  $("learnTag").hidden = !S.learning;
   $("btnLearning").setAttribute("aria-checked", String(S.learning));
   $("soundState").textContent = S.sound ? "ON" : "OFF";
   $("soundState").classList.toggle("on", S.sound);
