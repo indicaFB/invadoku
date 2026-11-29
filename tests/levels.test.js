@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { puzzleFor, bandFor, targetScore, BANDS } from "../js/levels.js";
+import { puzzleFor, bandFor, targetScore, BANDS, isBreather, singleCells, BREATHER_SINGLES, dailyPuzzle } from "../js/levels.js";
 
 test("les tranches couvrent tous les niveaux sans trou", () => {
   for (let i = 1; i < BANDS.length; i++) assert.equal(BANDS[i].from, BANDS[i - 1].to + 1);
@@ -16,19 +16,35 @@ test("chaque niveau a une grille fixe, de la bonne taille, résoluble par déduc
   }
 });
 
-test("la difficulté monte dans chaque tranche", () => {
+test("la difficulté monte dans chaque tranche (hors respirations)", () => {
   for (const b of BANDS.slice(0, 4)) {
-    const third = Math.max(1, Math.floor((b.to - b.from + 1) / 3));
+    const levels = [...Array(b.to - b.from + 1).keys()].map(k => b.from + k).filter(l => !isBreather(l));
+    const third = Math.max(1, Math.floor(levels.length / 3));
     const avg = ls => ls.reduce((s, l) => s + puzzleFor(l).score, 0) / ls.length;
-    const first = avg([...Array(third).keys()].map(k => b.from + k));
-    const last = avg([...Array(third).keys()].map(k => b.to - k));
+    const first = avg(levels.slice(0, third)), last = avg(levels.slice(-third));
     assert.ok(last > first, `tranche ${b.n}×${b.n} : ${first.toFixed(1)} → ${last.toFixed(1)}`);
-    assert.ok(targetScore(b.to) > targetScore(b.from));
+    assert.ok(targetScore(levels[levels.length - 1]) > targetScore(levels[0]));
   }
 });
 
-// Valeurs de la version artifact : garantit que le découpage en modules n'a pas changé les grilles.
+test("un niveau sur 3 est une respiration : facile, avec des cases isolées", () => {
+  for (const l of [3, 6, 9, 12, 15, 18, 30, 45, 60, 90, 120]) {
+    assert.ok(isBreather(l), `niveau ${l}`);
+    const p = puzzleFor(l);
+    assert.ok(singleCells(p.n, p.reg) >= BREATHER_SINGLES, `niveau ${l} : ${singleCells(p.n, p.reg)} case(s) isolée(s)`);
+    assert.ok(p.score <= bandFor(l).lo + 10, `niveau ${l} : score ${p.score}`);
+  }
+});
+
+// Valeurs de la version 0.9.8 (respirations et cases isolées) : signale tout changement involontaire des grilles.
 test("mêmes grilles que la version précédente", () => {
-  const expected = { 1: 5, 2: 9, 3: 13, 4: 17, 5: 21, 6: 8, 10: 22, 20: 23, 36: 16, 71: 21 };
+  const expected = { 1: 5, 2: 9, 3: 5, 5: 17, 6: 8, 10: 16, 20: 18, 36: 18, 71: 21 };
   for (const [l, score] of Object.entries(expected)) assert.equal(puzzleFor(+l).score, score, `niveau ${l}`);
+});
+
+// La grille du jour ne dépend pas des respirations : même grille pour tous, avant et après la 0.9.8.
+test("grille du jour inchangée", () => {
+  const p = dailyPuzzle("2026-11-29");
+  assert.equal(p.score, 24);
+  assert.equal(p.reg.join("").slice(0, 20), "11000031111133155233");
 });

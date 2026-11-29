@@ -73,7 +73,7 @@ npm run icons      # icônes PNG depuis le sprite
 - Nouveau fichier JS : l'ajouter à `FILES` dans `sw.js` **et** à `MODULES` dans `tools/build-artifact.mjs` (ordre des dépendances). Les modules sont concaténés pour l'artifact : **pas deux noms de haut niveau identiques** entre modules (le build échoue sinon).
 - Sauvegarde : `js/storage.js`, schéma **4**. Tout changement de format = `SCHEMA + 1` et conversion dans `migrate()`.
 - Textes : toujours via `t()` dans `js/i18n.js`, FR et EN avec les mêmes clés (un test le vérifie). Pluriels : clés `.one` / `.other` et `tn()` (0 au singulier en français).
-- Modifier `generator.js`, `rater.js` ou `BANDS` change toutes les grilles (un test le signale).
+- Modifier `generator.js`, `rater.js`, `BANDS`, `BREATHER`, `BREATHER_SINGLES` ou `SINGLES_SLACK` change toutes les grilles (un test le signale). Un niveau sur 3 est une respiration (facile, 2 cases isolées) ; la grille du jour n'en dépend pas.
 - Thème sombre uniquement. Police pixel : Press Start 2P (attention, certains accents en majuscules s'affichent mal : éviter `text-transform: uppercase` sur cette police).
 - Commits en français, identité `Invadoku <invadoku@localhost>`.
 

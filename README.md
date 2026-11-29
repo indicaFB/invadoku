@@ -61,4 +61,4 @@ tools/                serveur local, icônes, page unique pour l'artifact
 3. Si le format de sauvegarde change, augmenter `SCHEMA` dans `js/storage.js` et ajouter la conversion dans `migrate()`.
 4. `npm test`.
 
-**Attention :** modifier `generator.js`, `rater.js` ou `BANDS` dans `levels.js` change les grilles de tous les niveaux. Le test « mêmes grilles que la version précédente » le signale.
+**Attention :** modifier `generator.js`, `rater.js`, `BANDS`, `BREATHER`, `BREATHER_SINGLES` ou `SINGLES_SLACK` dans `levels.js` change les grilles de tous les niveaux. Le test « mêmes grilles que la version précédente » le signale.

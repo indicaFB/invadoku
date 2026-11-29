@@ -38,12 +38,15 @@ function placeInvaders(n, R) {
 }
 
 // Fait pousser une zone autour de chaque envahisseur, case par case au hasard.
-function growZones(n, q, R) {
+// `singles` zones ne poussent pas : elles restent réduites à leur case (cases isolées).
+function growZones(n, q, R, singles = 0) {
   const reg = new Array(n * n).fill(-1);
   for (let r = 0; r < n; r++) reg[r * n + q[r]] = r;
+  // Tirage seulement si demandé : sans zone figée, les grilles restent identiques (grille du jour).
+  const frozen = new Set(singles ? shuffle([...Array(n).keys()], R).slice(0, singles) : []);
   let left = n * n - n;
   while (left > 0) {
-    const cand = [];
+    let cand = [];
     for (let i = 0; i < n * n; i++) {
       if (reg[i] !== -1) continue;
       const r = (i / n) | 0, c = i % n;
@@ -54,6 +57,9 @@ function growZones(n, q, R) {
         if (g !== -1) cand.push([i, g]);
       }
     }
+    // Une case coincée entre des zones figées en rejoint une quand même.
+    const free = cand.filter(([, g]) => !frozen.has(g));
+    if (free.length) cand = free;
     const [i, g] = cand[Math.floor(R() * cand.length)];
     reg[i] = g; left--;
   }
@@ -99,11 +105,11 @@ export function isConnected(n, reg, g, skip = -1) {
 }
 
 // Tant qu'une 2e solution existe, on déplace une de ses cases vers une zone voisine pour la casser.
-export function generate(n, seed) {
+export function generate(n, seed, { singles = 0 } = {}) {
   const R = mulberry32(seed);
   for (let attempt = 0; attempt < 200; attempt++) {
     const q = placeInvaders(n, R);
-    const reg = growZones(n, q, R);
+    const reg = growZones(n, q, R, singles);
     for (let it = 0; it < 400; it++) {
       const sols = solve(n, reg, 2);
       if (sols.length === 1) return { n, reg, sol: q };
