@@ -8,7 +8,7 @@ import { explode } from "./fx.js";
 import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
 import { newRun, recordWin, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
-import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store } from "./pro.js";
+import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker } from "./pro.js";
 
 const $ = id => document.getElementById(id);
 const grid = $("grid");
@@ -589,6 +589,16 @@ function setupSplash(firstVisit) {
   $("splashGrid").innerHTML = zones.map((g, i) =>
     `<i style="--rc:var(--r${g + 1});animation-delay:${(i % 5) * 0.3}s">${inv.includes(i) ? INVADER_SVG : ""}</i>`).join("");
   renderPlayLabel();
+  if (DEV_UNLOCK) {
+    const god = godTracker();
+    $("splashGrid").addEventListener("pointerdown", e => {
+      const cell = [...$("splashGrid").children].indexOf(e.target.closest("i"));
+      if (cell < 0 || !god(cell)) return;
+      S.pro = !S.pro; save(); renderHUD();
+      play(S.pro ? "applied" : "erase");
+      toast(S.pro ? "God mode : Pro ON" : "God mode : Pro OFF");
+    });
+  }
   document.querySelectorAll(".lang-toggle button").forEach(b => {
     b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); };
   });

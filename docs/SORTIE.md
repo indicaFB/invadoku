@@ -45,6 +45,7 @@ L'offre Pro s'affiche à la fin du niveau 10, en touchant un indice verrouillé,
 « Réinitialiser la progression » conserve l'achat.
 
 ### À brancher à l'emballage (Capacitor)
+- **Couper le god mode** : `DEV_UNLOCK = false` dans `js/pro.js` (Apple refuse les fonctions cachées, règle 2.3.1).
 - Remplacer `store` dans `js/pro.js` par le module d'achat (RevenueCat ou `cordova-plugin-purchase`), produit non consommable `invadoku_pro`.
 - Afficher le prix renvoyé par le store à la place de `pro.price` (prix local et devise).
 - Garder le bouton « Restaurer mes achats » (exigé par Apple et Google).

@@ -3,6 +3,27 @@
 //                Mode Comprendre : 5 utilisations au total (en plus des indices gagnés).
 //   Avec Pro   : indices à tous les niveaux, mode Comprendre illimité. Jamais de pub, dans aucun cas.
 export const FREE_LEVELS = 10;
+
+// God mode (tests) : sur l'écran d'accueil, toucher dans l'ordre les 4 envahisseurs de la mini-grille
+// (haut → bas) en moins de 4 s active ou désactive Pro sans payer.
+// À METTRE À false POUR LES BUILDS ENVOYÉS AUX STORES (Apple refuse les fonctions cachées, règle 2.3.1).
+export const DEV_UNLOCK = true;
+export const GOD_SEQUENCE = [1, 7, 8, 14]; // cases de la mini-grille 4×4 qui portent un envahisseur
+export const GOD_WINDOW = 4000;
+
+// Suit la séquence ; renvoie true quand elle vient d'être complétée.
+export function godTracker() {
+  let k = 0, start = 0;
+  return (cell, now = Date.now()) => {
+    if (k > 0 && now - start > GOD_WINDOW) k = 0;
+    if (cell === GOD_SEQUENCE[k]) {
+      if (k === 0) start = now;
+      k++;
+      if (k === GOD_SEQUENCE.length) { k = 0; return true; }
+    } else k = cell === GOD_SEQUENCE[0] ? (start = now, 1) : 0;
+    return false;
+  };
+}
 export const FREE_LEARNING = 5;
 
 // Niveau de référence pour les droits : le niveau joué, ou le niveau atteint pendant la grille du jour.

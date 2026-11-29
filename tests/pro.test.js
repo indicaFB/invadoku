@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, FREE_LEARNING } from "../js/pro.js";
+import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, FREE_LEARNING, godTracker, GOD_SEQUENCE } from "../js/pro.js";
 import { dailyPuzzle, DAILY_SIZE } from "../js/levels.js";
 import { solve } from "../js/generator.js";
 
@@ -36,4 +36,15 @@ test("grille du jour : identique pour une date, différente d'un jour à l'autre
   assert.equal(a.n, DAILY_SIZE);
   assert.equal(solve(a.n, a.reg, 2).length, 1);
   assert.ok(Number.isFinite(a.score));
+});
+
+test("god mode : la séquence complète en moins de 4 s, rien sinon", () => {
+  const g = godTracker();
+  assert.deepEqual(GOD_SEQUENCE.map((c, k) => g(c, 1000 + k * 100)), [false, false, false, true]);
+  const slow = godTracker();
+  assert.equal(GOD_SEQUENCE.map((c, k) => slow(c, k * 2000)).at(-1), false, "trop lent");
+  const wrong = godTracker();
+  assert.equal([1, 7, 3, 8, 14].map((c, k) => wrong(c, k * 100)).at(-1), false, "case hors séquence");
+  const retry = godTracker();
+  assert.equal([1, 7, 1, 7, 8, 14].map((c, k) => retry(c, k * 100)).at(-1), true, "on peut reprendre au début");
 });
