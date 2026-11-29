@@ -8,9 +8,21 @@
     "start": "node tools/serve.mjs 8080",
     "test": "node --test",
     "icons": "node tools/make-icons.mjs",
-    "artifact": "node tools/build-artifact.mjs"
+    "artifact": "node tools/build-artifact.mjs",
+    "build:web": "node tools/build-web.mjs",
+    "cap:sync": "node tools/build-web.mjs && cap sync",
+    "cap:ios": "node tools/build-web.mjs && cap sync ios && cap open ios",
+    "cap:android": "node tools/build-web.mjs && cap sync android && cap open android"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
   }
 }

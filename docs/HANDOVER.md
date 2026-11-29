@@ -38,18 +38,18 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 - Offre affichée : passage niveau 10 → 11 (une fois), indice verrouillé, Comprendre épuisé, menu « Invadoku Pro ».
 - Écran Pro : Débloquer, **Restaurer mes achats**, Plus tard.
 - Règles dans `js/pro.js` (fonctions pures, testées). L'objet `store` y est **simulé** : c'est le point de branchement de l'achat réel.
-- **God mode de test** : sur l'écran d'accueil, toucher dans l'ordre les 4 envahisseurs de la mini-grille (haut → bas) en < 4 s → Pro ON/OFF. **`DEV_UNLOCK = false` obligatoire pour les builds des stores** (règle Apple 2.3.1).
+- **God mode de test** : sur l'écran d'accueil, toucher dans l'ordre les 4 envahisseurs de la mini-grille (haut → bas) en < 4 s → Pro ON/OFF. Actif sur la version web uniquement : `npm run build:web` le coupe (`DEV_UNLOCK = false`) dans les apps des stores (règle Apple 2.3.1), un test le vérifie.
 
 ## 4. Prochaine étape : sortie sur les stores
 
-Décisions déjà prises : Capacitor (même code web), achat unique non consommable `invadoku_pro`, pas de pub, pas de compte, pas de serveur.
+Décisions déjà prises : Capacitor 8 (même code web), identifiant d'app **`app.invadoku`** (définitif après la 1re publication), achat unique non consommable `invadoku_pro`, pas de pub, pas de compte, pas de serveur.
 
 | # | Tâche | Notes |
 |---|---|---|
-| 1 | Emballage Capacitor (iOS + Android) | `npm i @capacitor/core @capacitor/cli`, `npx cap init`, `npx cap add ios/android`. Le dossier web est la racine du dépôt (pas de build) : prévoir un dossier de sortie qui exclut `tests/`, `tools/`, `docs/` |
+| 1 | ~~Emballage Capacitor (iOS + Android)~~ **fait** | `capacitor.config.json`, dossiers `ios/` (Swift Package Manager, sans CocoaPods) et `android/`. `tools/build-web.mjs` prépare `www/` (sans `tests/`, `tools/`, `docs/`). Portrait seul sur iPhone et Android ; iPad garde toutes les orientations |
 | 2 | Achat réel | Remplacer `store` dans `js/pro.js` (RevenueCat ou `cordova-plugin-purchase`). Afficher le prix local renvoyé par le store au lieu de la clé `pro.price`. Garder « Restaurer » |
-| 3 | `DEV_UNLOCK = false` dans le build store | Idéalement automatique (variable de build) pour ne pas l'oublier |
-| 4 | Service worker | Inutile dans l'app emballée : le désactiver dans ce contexte |
+| 3 | ~~`DEV_UNLOCK = false` dans le build store~~ **fait** | Automatique dans `www/` (`tools/build-web.mjs`), testé |
+| 4 | ~~Service worker~~ **fait** | Pas copié dans `www/` ; `data-build="native"` empêche son enregistrement |
 | 5 | Icônes et écrans de lancement | `npm run icons` génère les PNG web ; il faut les formats iOS/Android (ex. `@capacitor/assets`) |
 | 6 | Fiches des stores | Nom, sous-titre, description FR/EN, mots-clés, captures (tailles imposées), catégorie Jeux > Réflexion |
 | 7 | Confidentialité | Page publique courte : aucune donnée collectée. App Privacy (Apple) et Data safety (Google) : « aucune donnée » |
@@ -63,13 +63,19 @@ Questions encore ouvertes : prix final par pays ; nom du développeur affiché ;
 
 ```bash
 npm start          # serveur local http://localhost:8080 (+ adresse wifi pour le téléphone)
-npm test           # 40 tests (node --test) : générateur, difficulté, indices FR/EN, stats, Pro, sauvegarde, i18n
+npm test           # 42 tests (node --test) : générateur, difficulté, indices FR/EN, stats, Pro, sauvegarde, i18n
 npm run artifact   # dist/invadoku.html : le jeu en une page unique (aperçu claude.ai)
 npm run icons      # icônes PNG depuis le sprite
+npm run build:web  # www/ : version des stores (sans service worker ni god mode) + version recopiée dans ios/ et android/
+npm run cap:sync   # build:web puis copie dans les projets natifs
+npm run cap:ios    # idem + ouvre Xcode (Mac avec Xcode installé)
+npm run cap:android # idem + ouvre Android Studio
 ```
 
+**Apps natives** : ne jamais modifier `ios/App/App/public` ni `android/app/src/main/assets/public` (copies, ignorées par git) : modifier le code web puis `npm run cap:sync`. La version native (`versionName`, `MARKETING_VERSION`) et le numéro de build (0.9.3 → 903) suivent `package.json` automatiquement. Capacitor 8 demande Node 22 ou plus.
+
 **Conventions à respecter**
-- **Version** à changer à chaque modification visible, à 3 endroits : `package.json`, `index.html` (`data-version`), `sw.js` (`VERSION`). Sans ça, le téléphone garde l'ancienne version en cache.
+- **Version** à changer à chaque modification visible, à 3 endroits : `package.json`, `index.html` (`data-version`), `sw.js` (`VERSION`). Sans ça, le téléphone garde l'ancienne version en cache. Les apps natives suivent seules (`npm run build:web`) ; chaque envoi à un store exige une version plus haute que le précédent.
 - Nouveau fichier JS : l'ajouter à `FILES` dans `sw.js` **et** à `MODULES` dans `tools/build-artifact.mjs` (ordre des dépendances). Les modules sont concaténés pour l'artifact : **pas deux noms de haut niveau identiques** entre modules (le build échoue sinon).
 - Sauvegarde : `js/storage.js`, schéma **4**. Tout changement de format = `SCHEMA + 1` et conversion dans `migrate()`.
 - Textes : toujours via `t()` dans `js/i18n.js`, FR et EN avec les mêmes clés (un test le vérifie). Pluriels : clés `.one` / `.other` et `tn()` (0 au singulier en français).
@@ -101,6 +107,8 @@ js/storage.js         sauvegarde versionnée
 js/fx.js              explosion de pixels
 sw.js, manifest.webmanifest, fonts/, icons/
 tests/                node --test
-tools/                serve.mjs, make-icons.mjs, build-artifact.mjs
+tools/                serve.mjs, make-icons.mjs, build-artifact.mjs, build-web.mjs
+capacitor.config.json identifiant app.invadoku, dossier web www/
+ios/, android/         projets natifs Capacitor (www/ copié dedans par cap sync)
 docs/SORTIE.md        liste de sortie détaillée
 ```

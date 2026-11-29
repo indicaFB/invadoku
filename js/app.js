@@ -644,6 +644,7 @@ startLevel(S.level, { animate: false }); // la vague part quand l'écran d'accue
 setupSplash(S.level === 1 && S.game.cells.every(s => s === EMPTY));
 applyLang();
 
-if ("serviceWorker" in navigator && location.protocol !== "file:" && document.documentElement.dataset.build !== "artifact") {
+// Service worker seulement pour la version web : l'artifact et les apps des stores (data-build) n'en ont pas besoin.
+if ("serviceWorker" in navigator && location.protocol !== "file:" && !document.documentElement.dataset.build) {
   navigator.serviceWorker.register("./sw.js").catch(() => { /* hors-ligne indisponible */ });
 }
