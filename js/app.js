@@ -324,6 +324,18 @@ $("explainMore").onclick = () => { if (pendingHint) showSteps(pendingHint.hint);
 $("explainSelf").onclick = () => { $("explain").hidden = true; document.body.classList.remove("hint-open"); toast(t("hint.again")); };
 $("explainOk").onclick = clearHint;
 
+// Recommencer la grille (bouton du bas) : 2e tap dans les 2,5 s pour confirmer. Compte comme un nouvel essai.
+let resetArmed = 0;
+$("bReset").onclick = () => {
+  if (!S.game || S.game.hearts <= 0) return;
+  if (S.game.cells.every(s => s === EMPTY)) return toast(t("reset.empty"));
+  if (Date.now() - resetArmed > 2500) { resetArmed = Date.now(); play("tick"); return toast(t("reset.confirm")); }
+  resetArmed = 0;
+  clearHint();
+  newGame({ retry: true });
+  render(); reveal(); play("erase");
+};
+
 /* ---------- Fenêtres ---------- */
 const modal = $("modal");
 function openModal(html, { lock = false } = {}) {
