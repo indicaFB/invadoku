@@ -1,6 +1,6 @@
 // Interface du jeu : rendu, gestes, bonus, fenêtres, écran d'accueil.
 import { puzzleFor, dailyPuzzle, diffTier } from "./levels.js";
-import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf } from "./rules.js";
+import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf, attacks } from "./rules.js";
 import { findHint } from "./hints.js";
 import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG, iconSVG } from "./sprites.js";
 import { loadState, saveState, defaultState } from "./storage.js";
@@ -116,13 +116,23 @@ function renderCell(i) {
 
 function render() { P.reg.forEach((_, i) => renderCell(i)); renderHUD(); }
 
-// Ligne de progression : part des cases correctement résolues
-// (envahisseur sur la solution, croix ailleurs).
+// Ligne de progression en bas du HUD. Mettre à false pour la masquer.
+const SHOW_PROGRESS = true;
+
+// Ne compte que ce que le jeu a vérifié : envahisseurs trouvés (toujours justes),
+// cases que les règles excluent autour d'eux (ligne, colonne, zone, voisines)
+// et croix verrouillées après une erreur. Les croix du joueur ne comptent pas,
+// sinon le curseur révélerait si une case cache un envahisseur.
 function renderProgress() {
-  const cells = S.game.cells;
-  const ok = cells.filter((s, i) => isSolution(P, i) ? s === INVADER : s === CROSS || s === LOCKED).length;
-  const pct = Math.round(ok / cells.length * 100);
   const el = $("progress");
+  el.hidden = !SHOW_PROGRESS;
+  el.parentElement.classList.toggle("has-progress", SHOW_PROGRESS);
+  if (!SHOW_PROGRESS) return;
+  const cells = S.game.cells;
+  const found = [];
+  cells.forEach((s, i) => { if (s === INVADER) found.push(i); });
+  const ok = cells.filter((s, i) => s === INVADER || s === LOCKED || found.some(q => attacks(P, q, i))).length;
+  const pct = Math.round(ok / cells.length * 100);
   el.style.setProperty("--p", pct + "%");
   el.setAttribute("aria-valuenow", String(pct));
 }
@@ -195,7 +205,7 @@ function attempt(i) {
 function setCell(i, state) {
   S.game.cells[i] = state;
   play(state === CROSS ? "cross" : "erase");
-  renderCell(i); renderProgress();
+  renderCell(i);
   const d = cellEls[i];
   d.classList.remove("tap"); void d.offsetWidth; d.classList.add("tap");
   d.addEventListener("animationend", () => d.classList.remove("tap"), { once: true });
