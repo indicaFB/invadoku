@@ -7,7 +7,7 @@ const STRINGS = {
   fr: {
     "app.description": "Puzzle logique en pixel art : un envahisseur par ligne, colonne et zone.",
     "menu": "Menu", "menu.rules": "Règles", "menu.learning": "Mode Comprendre", "menu.settings": "Réglages", "menu.sound": "Son",
-    "hud.lives": "Vies", "hud.found": "Envahisseurs trouvés", "hud.learning": "Comprendre",
+    "hud.lives": "Vies", "hud.found": "Envahisseurs trouvés", "hud.learning": "Comprendre", "hud.progress": "Progression",
     "level.short": "#{n}",
     "diff.label": "Difficulté : {d}", "diff.0": "facile", "diff.1": "moyenne", "diff.2": "difficile",
     "cell": "Ligne {r}, colonne {c}", "cell.invader": ", envahisseur", "cell.cross": ", croix",
@@ -64,7 +64,7 @@ const STRINGS = {
   en: {
     "app.description": "Pixel-art logic puzzle: one invader per row, column and zone.",
     "menu": "Menu", "menu.rules": "Rules", "menu.learning": "Learning mode", "menu.settings": "Settings", "menu.sound": "Sound",
-    "hud.lives": "Lives", "hud.found": "Invaders found", "hud.learning": "Learning",
+    "hud.lives": "Lives", "hud.found": "Invaders found", "hud.learning": "Learning", "hud.progress": "Progress",
     "level.short": "#{n}",
     "diff.label": "Difficulty: {d}", "diff.0": "easy", "diff.1": "medium", "diff.2": "hard",
     "cell": "Row {r}, column {c}", "cell.invader": ", invader", "cell.cross": ", cross",

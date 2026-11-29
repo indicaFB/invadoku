@@ -116,12 +116,24 @@ function renderCell(i) {
 
 function render() { P.reg.forEach((_, i) => renderCell(i)); renderHUD(); }
 
+// Ligne de progression : part des cases correctement résolues
+// (envahisseur sur la solution, croix ailleurs).
+function renderProgress() {
+  const cells = S.game.cells;
+  const ok = cells.filter((s, i) => isSolution(P, i) ? s === INVADER : s === CROSS || s === LOCKED).length;
+  const pct = Math.round(ok / cells.length * 100);
+  const el = $("progress");
+  el.style.setProperty("--p", pct + "%");
+  el.setAttribute("aria-valuenow", String(pct));
+}
+
 function renderHUD() {
   const h = S.game.hearts;
   $("hearts").innerHTML = HEART_SVG.repeat(3);
   [...$("hearts").children].forEach((el, k) => { if (k >= h) el.classList.add("lost"); });
   const placed = S.game.cells.filter(s => s === INVADER).length;
   [...$("counter").children].forEach((el, k) => el.classList.toggle("off", k >= placed));
+  renderProgress();
   const locked = hintsLocked(S), left = learningLeft(S);
   $("cHint").innerHTML = locked ? iconSVG("lock") : S.learning ? (left === Infinity ? "∞" : String(left)) : String(S.bonus.hint);
   $("bHint").classList.toggle("locked", locked);
@@ -183,7 +195,7 @@ function attempt(i) {
 function setCell(i, state) {
   S.game.cells[i] = state;
   play(state === CROSS ? "cross" : "erase");
-  renderCell(i);
+  renderCell(i); renderProgress();
   const d = cellEls[i];
   d.classList.remove("tap"); void d.offsetWidth; d.classList.add("tap");
   d.addEventListener("animationend", () => d.classList.remove("tap"), { once: true });
