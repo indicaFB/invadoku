@@ -23,7 +23,9 @@ test("build des stores : god mode coupé, pas de service worker ni de fichiers d
     const pro = readFileSync(join(dir, "js/pro.js"), "utf8");
     assert.match(pro, /export const DEV_UNLOCK = false;/);
     assert.doesNotMatch(pro, /DEV_UNLOCK = true/);
-    assert.match(readFileSync(join(dir, "index.html"), "utf8"), /<html[^>]* data-build="native"/);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.match(html, /<html[^>]* data-build="native"/);
+    assert.match(html, /user-scalable=no/); // pas de zoom au double tap dans l'app
     for (const p of ["sw.js", "tests", "tools", "docs", "package.json", "node_modules"]) assert.equal(existsSync(join(dir, p)), false, p);
     for (const p of ["js/app.js", "css/style.css", "fonts/press-start-2p-400.woff2", "icons/icon-512.png"]) assert.ok(existsSync(join(dir, p)), p);
   } finally {
