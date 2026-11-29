@@ -185,6 +185,8 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash .small{margin:0}
 .splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
+#playDaily{display:flex;align-items:center;justify-content:center;gap:10px}
+#playDaily svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
 .bonus .badge svg{width:12px;height:12px;vertical-align:-1px}
 .bonus.locked .tile svg{opacity:.5}
 .pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
