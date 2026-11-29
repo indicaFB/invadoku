@@ -172,7 +172,28 @@ function place(i) {
   G.err = G.err.filter(e => e !== i);
   renderCell(i); renderHUD(); save();
   flashCollected(G.cells.filter(s => s === INVADER).length - 1);
-  if (isComplete(P, G.cells)) setTimeout(win, 350);
+  if (isComplete(P, G.cells)) setTimeout(win, 350 + autoCross());
+}
+
+// Grille gagnée : les cases encore vides se barrent toutes seules, en cascade.
+// Renvoie la durée de la cascade (ms) pour décaler l'écran de victoire.
+const CASCADE_STEP = 18, CASCADE_MAX = 450;
+function autoCross() {
+  const G = S.game, empty = [];
+  G.cells.forEach((s, i) => { if (s === EMPTY) empty.push(i); });
+  if (!empty.length) return 0;
+  const cross = i => {
+    if (S.game !== G) return; // partie quittée entre-temps
+    G.cells[i] = CROSS;
+    renderCell(i);
+    const d = cellEls[i];
+    d.classList.remove("tap"); void d.offsetWidth; d.classList.add("tap");
+  };
+  if (reducedMotion()) { empty.forEach(cross); return 0; }
+  const step = Math.min(CASCADE_STEP, CASCADE_MAX / empty.length);
+  play("cross");
+  empty.forEach((i, k) => setTimeout(() => cross(i), k * step));
+  return Math.round(empty.length * step);
 }
 
 // Flash blanc sur l'envahisseur qui s'allume dans la barre du haut.
