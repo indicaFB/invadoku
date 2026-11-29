@@ -143,7 +143,13 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .times th{font:500 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:4px 6px}
 .times td{text-align:right;padding:6px;border-top:1px solid var(--line)}
 .times th:first-child,.times td:first-child{text-align:left}
-.spark{display:block;width:100%;height:64px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:84px;border-bottom:1px solid var(--line);padding-top:4px}
+.bar{flex:0 1 14px;min-width:6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar i{display:block;width:100%;border-radius:2px 2px 0 0}
+.bar .n{font:500 10px/1 var(--font-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:block}
 .reward{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:500;color:var(--muted)}
 .big-inv{width:72px;height:72px;margin:0 auto;color:var(--accent);animation:dance .6s ease-in-out infinite alternate}
 .small{font-size:13px;color:var(--muted);text-align:center}

@@ -424,15 +424,14 @@ $("btnLearning").onclick = () => {
 };
 
 /* ---------- Stats ---------- */
-// Barres pixel : une par grille, hauteur = erreurs (plafonnée à 6), vert si aucune erreur.
+// Barres : une par grille (de la plus ancienne à la plus récente), chiffre au-dessus.
+// Hauteur minimale visible même à 0 erreur ; vert 0, orange 1-2, rouge 3 et plus (plafond visuel à 6).
+const errColor = e => (e === 0 ? "#5FD068" : e <= 2 ? "#FFA53D" : "#FF5A6E");
 function errorChart(errors) {
-  const W = HISTORY * 3, H = 7;
-  const bars = errors.map((e, k) => {
-    const h = Math.min(e, 6) + 1, color = e === 0 ? "#5FD068" : e <= 2 ? "#FFA53D" : "#FF5A6E";
-    return `<rect x="${k * 3}" y="${H - h}" width="2" height="${h}" fill="${color}"/>`;
-  }).join("");
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img"
-    aria-label="${errors.join(", ")}"><rect x="0" y="${H - 0.15}" width="${W}" height="0.15" fill="var(--line)"/>${bars}</svg>`;
+  const bars = errors.map(e =>
+    `<div class="bar"><span class="n">${e}</span><i style="height:${6 + Math.min(e, 6) * 8}px;background:${errColor(e)}"></i></div>`).join("");
+  const legend = [[0, "0"], [1, "1–2"], [3, "3+"]].map(([e, l]) => `<span><i style="background:${errColor(e)}"></i>${l}</span>`).join("");
+  return `<div class="bars" role="img" aria-label="${errors.join(", ")}">${bars}</div><div class="legend">${legend}</div>`;
 }
 
 // onClose : où revenir après « Compris » (fenêtre de fin de grille) ; sinon on ferme.
@@ -445,7 +444,7 @@ function showStats(onClose) {
   const times = m.times.length ? `<h3>${t("stats.times")}</h3>
     <table class="times"><tr><th>${t("stats.size")}</th><th>${t("stats.avg")}</th><th>${t("stats.bestTime")}</th><th>${t("stats.count")}</th></tr>
     ${m.times.map(x => `<tr><td>${x.n}×${x.n}</td><td>${formatTime(x.avg)}</td><td>${formatTime(x.best)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
-  const chart = m.errors.length ? `<h3>${t("stats.errors", { n: m.errors.length })}</h3>${errorChart(m.errors)}<p class="small">${t("stats.errorsHint")}</p>` : "";
+  const chart = m.errors.length ? `<h3>${tn("stats.errors", m.errors.length)}</h3>${errorChart(m.errors)}<p class="small">${t("stats.errorsHint")}</p>` : "";
   openModal(`<h2>${t("stats.title")}</h2>
     ${m.solved ? "" : `<p class="small">${t("stats.empty")}</p>`}
     <div class="kpis">
