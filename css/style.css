@@ -86,12 +86,10 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .cell.err .x{color:var(--danger)}
 .cell.err{animation:shake .4s}
 .cell.inv svg{color:var(--ink);animation:pop .28s ease-out}
-.cell.hint{animation:glow 1s 2}
 .cell.tap{animation:tapflash .22s steps(3)}
 @keyframes tapflash{0%{filter:brightness(1.9)}100%{filter:none}}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
-@keyframes glow{50%{filter:brightness(1.35)}}
 .won .cell.inv svg{animation:dance .6s ease-in-out infinite alternate}
 @keyframes dance{to{transform:translateY(-12%)}}
 /* Indice : panneau qui monte du bas, la grille reste visible au-dessus */
@@ -114,7 +112,10 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .explain-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .cell.focus{box-shadow:inset 0 0 0 3px var(--fg)}
 .grid.has-focus .cell:not(.focus){filter:brightness(.45) saturate(.6)}
-.cell.hl{animation:glow .9s 3}
+/* Case visée par l'indice : contour blanc épais qui pulse, la couleur de zone ne change pas */
+.cell.hl{box-shadow:inset 0 0 0 5px #FFFFFF;animation:ring .9s steps(3) 3}
+@keyframes ring{50%{box-shadow:inset 0 0 0 2px #FFFFFF}}
+@media (prefers-reduced-motion:reduce){.cell.hl{animation:none}}
 .bonuses{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding-top:8px}
 .bonus{position:relative;width:86px;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font:500 13px var(--font-body);cursor:pointer}
 .bonus .tile{width:68px;height:68px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
