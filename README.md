@@ -10,7 +10,7 @@ Node.js 18 ou plus.
 
 ```bash
 npm start          # http://localhost:8080
-npm test           # 33 tests : générateur, difficulté, indices, sauvegarde
+npm test           # 39 tests : générateur, difficulté, indices, sauvegarde
 npm run icons      # régénère les icônes PNG depuis le sprite
 npm run artifact   # dist/invadoku.html : le jeu en une seule page (aperçu claude.ai)
 ```
@@ -36,11 +36,12 @@ js/
   app.js              interface : rendu, gestes, bonus, fenêtres, écran d'accueil
   generator.js        grilles à solution unique (graine fixe par niveau)
   rater.js            note de difficulté (coût des déductions)
-  levels.js           progression : taille par tranche, difficulté montante
+  levels.js           progression : taille par tranche, difficulté montante ; grille du jour
   hints.js            indice en deux temps : où regarder, puis raisonnement pas à pas (FR et EN)
   i18n.js             textes de l'interface en français et en anglais
   stats.js            statistiques du joueur (série, essais, temps, erreurs)
   sound.js            bruitages chiptune synthétisés (Web Audio, aucun fichier)
+  pro.js              règles de l'achat Pro et accès au magasin (simulé en version web)
   rules.js            règles et états de case
   sprites.js          sprites pixel en SVG
   storage.js          sauvegarde locale versionnée (migrate)

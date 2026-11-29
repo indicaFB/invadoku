@@ -50,7 +50,9 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
 .cell.flash{animation:cellflash .5s steps(4)}
 @keyframes cellflash{0%,50%{filter:brightness(2.2) saturate(1.6)}25%,75%{filter:brightness(1.3)}100%{filter:none}}
-.diff-icon{display:flex}
+.diff-icon{display:flex;flex:none}
+.lvl-line h1{display:flex;align-items:center;gap:.35em}
+.lvl-line h1 svg{width:.875em;height:.875em;color:#FFE14D;margin-top:-.125em}
 .diff-icon svg{width:var(--h);height:calc(var(--h) * .875)}
 h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;margin:0;letter-spacing:.02em}
 .lvl-line h1{font-size:var(--h);line-height:1;padding-top:.125em}
@@ -166,6 +168,14 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash .btn{min-width:220px;font:400 13px/1.4 var(--font-pixel);padding:16px 20px;animation:pulse 1.2s steps(2) infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px var(--line)}}
 .splash .small{margin:0}
+.splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
+.bonus .badge svg{width:12px;height:12px;vertical-align:-1px}
+.bonus.locked .tile svg{opacity:.5}
+.pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pro-list li{display:flex;gap:10px;align-items:center}
+.pro-list li svg{width:14px;height:14px;color:var(--accent);flex:none}
+.big-star{width:56px;height:56px;margin:0 auto;color:#FFE14D}
 .lang-toggle{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
 .lang-toggle button{font:400 11px/1 var(--font-pixel);padding:10px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .lang-toggle button[aria-checked="true"]{background:var(--accent);color:var(--on-accent)}

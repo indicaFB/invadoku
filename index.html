@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-version="0.8.3">
+<html lang="fr" data-version="0.9.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,9 +24,12 @@
     <div class="menu-wrap">
       <button class="icon-btn" id="btnMenu" data-i18n-aria="menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span data-pix="menu"></span></button>
       <div class="menu" id="menu" hidden>
+        <button id="btnDaily" data-i18n="menu.daily"><span data-pix="sun"></span>Grille du jour</button>
+        <button id="btnLevels" data-i18n="menu.levels" hidden><span data-pix="info"></span>Niveaux</button>
         <button id="btnRules" data-i18n="menu.rules"><span data-pix="info"></span>Règles</button>
         <button id="btnStats" data-i18n="menu.stats"><span data-pix="chart"></span>Stats</button>
         <button id="btnSound" role="menuitemcheckbox" aria-checked="true" data-i18n="menu.sound"><span data-pix="sound"></span>Son<span class="pill on" id="soundState">ON</span></button>
+        <button id="btnPro"><span data-pix="star"></span><span id="proLabel">Invadoku Pro</span></button>
         <button id="btnSettings" data-i18n="menu.settings"><span data-pix="gear"></span>Réglages</button>
       </div>
     </div>
@@ -60,7 +63,10 @@
   <h1 class="logo" aria-label="Invadoku"></h1>
   <div class="march" aria-hidden="true"><div class="fleet" id="fleet"></div></div>
   <div class="splash-grid" id="splashGrid" aria-hidden="true"></div>
-  <button class="btn" id="play">Jouer</button>
+  <div class="splash-actions">
+    <button class="btn" id="play">Jouer</button>
+    <button class="btn ghost" id="playDaily" data-i18n="splash.daily">Grille du jour</button>
+  </div>
   <p class="small" data-i18n="splash.tagline">Un envahisseur par ligne, colonne et zone</p>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>

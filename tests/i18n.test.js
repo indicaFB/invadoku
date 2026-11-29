@@ -15,3 +15,10 @@ test("t() remplace les paramètres et suit la langue choisie", () => {
   setLang("xx");
   assert.equal(getLang(), "fr", "langue inconnue : français");
 });
+
+test("pluriel : 0 au singulier en français, au pluriel en anglais", async () => {
+  const { tn } = await import("../js/i18n.js");
+  setLang("fr"); assert.equal(tn("errors", 0), "0 erreur"); assert.equal(tn("errors", 2), "2 erreurs");
+  setLang("en"); assert.equal(tn("errors", 0), "0 mistakes"); assert.equal(tn("errors", 1), "1 mistake");
+  setLang("fr");
+});

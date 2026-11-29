@@ -43,3 +43,26 @@ export const diffTier = score => (score < 15 ? 0 : score < 30 ? 1 : 2);
 
 export const diffLabel = score =>
   score < 15 ? "Facile" : score < 30 ? "Moyen" : score < 55 ? "Difficile" : "Expert";
+
+// Grille du jour : la même pour tous les joueurs ce jour-là (graine tirée de la date), 7×7, difficulté moyenne.
+export const DAILY_SIZE = 7, DAILY_TARGET = 25;
+export function daySeed(day) {
+  let h = 2166136261;
+  for (const ch of `invadoku-${day}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+const dailyCache = new Map();
+export function dailyPuzzle(day) {
+  if (dailyCache.has(day)) return dailyCache.get(day);
+  const base = daySeed(day), pool = [];
+  for (let k = 0; k < 12; k++) {
+    let seed = (base + k * 15485863) >>> 0, g;
+    while (!(g = generate(DAILY_SIZE, seed))) seed++;
+    g.score = rate(DAILY_SIZE, g.reg);
+    if (Number.isFinite(g.score)) pool.push(g);
+  }
+  pool.sort((a, b) => Math.abs(a.score - DAILY_TARGET) - Math.abs(b.score - DAILY_TARGET));
+  const p = { ...pool[0], day };
+  dailyCache.set(day, p);
+  return p;
+}

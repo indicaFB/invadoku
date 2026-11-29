@@ -3,7 +3,7 @@
 import { emptyStats } from "./stats.js";
 
 const KEY = "invadoku";
-export const SCHEMA = 3;
+export const SCHEMA = 4;
 
 export const defaultState = () => ({
   schema: SCHEMA,
@@ -14,6 +14,11 @@ export const defaultState = () => ({
   lang: null,      // "fr" | "en" ; null = langue du navigateur
   stats: emptyStats(),
   sound: true,
+  pro: false,           // achat unique effectué
+  learningUsed: 0,      // utilisations gratuites du mode Comprendre (5 max sans Pro)
+  mode: "levels",       // "levels" | "daily"
+  levelGame: null,      // partie de niveau mise de côté pendant la grille du jour
+  daily: { day: null, game: null, done: false, result: null },
   game: null, // { sig, level, cells, err, hearts }
 });
 
@@ -23,10 +28,15 @@ export function migrate(raw) {
   // Conversions, dans l'ordre des schémas :
   // 1 → 2 : le Radar disparaît, ajout du mode Learning.
   // 2 → 3 : ajout des statistiques (vides au départ).
+  // 3 → 4 : achat Pro, compteur Comprendre, grille du jour.
   s.schema = SCHEMA;
   s.learning = raw.learning === true;
   s.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : null;
   s.sound = raw.sound !== false;
+  s.pro = raw.pro === true;
+  s.learningUsed = Math.max(0, raw.learningUsed | 0);
+  s.daily = { ...defaultState().daily, ...(raw.daily || {}) };
+  s.mode = raw.mode === "daily" ? "daily" : "levels";
   const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
   s.stats = { ...emptyStats(), ...st, streak: { ...emptyStats().streak, ...(st.streak || {}) }, time: { ...(st.time || {}) } };
   s.level = Math.max(1, s.level | 0);

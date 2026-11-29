@@ -1,14 +1,14 @@
 // Service worker : met tout le jeu en cache pour jouer hors ligne.
 // À chaque version publiée, changer VERSION (et data-version dans index.html) :
 // l'ancien cache est supprimé et les joueurs reçoivent les nouveaux fichiers.
-const VERSION = "0.8.3";
+const VERSION = "0.9.0";
 const CACHE = `invadoku-${VERSION}`;
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "css/style.css",
-  "js/app.js", "js/fx.js", "js/generator.js", "js/hints.js", "js/i18n.js", "js/levels.js",
+  "js/app.js", "js/fx.js", "js/generator.js", "js/hints.js", "js/i18n.js", "js/levels.js", "js/pro.js",
   "js/rater.js", "js/rules.js", "js/sound.js", "js/sprites.js", "js/stats.js", "js/storage.js",
   "fonts/press-start-2p-400.woff2",
   "fonts/space-grotesk-400.woff2", "fonts/space-grotesk-500.woff2", "fonts/space-grotesk-700.woff2",

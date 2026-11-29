@@ -1,13 +1,14 @@
 // Interface du jeu : rendu, gestes, bonus, fenêtres, écran d'accueil.
-import { puzzleFor, diffTier } from "./levels.js";
+import { puzzleFor, dailyPuzzle, diffTier } from "./levels.js";
 import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf } from "./rules.js";
 import { findHint } from "./hints.js";
-import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG } from "./sprites.js";
+import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG, iconSVG } from "./sprites.js";
 import { loadState, saveState, defaultState } from "./storage.js";
 import { explode } from "./fx.js";
 import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
-import { newRun, recordWin, summary, formatTime, currentStreak, HISTORY } from "./stats.js";
+import { newRun, recordWin, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
+import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store } from "./pro.js";
 
 const $ = id => document.getElementById(id);
 const grid = $("grid");
@@ -19,10 +20,13 @@ let cellEls = [];
 const save = () => { tickTime(); saveState(S); checkFollow(); };
 
 /* ---------- Partie ---------- */
+// Partie en cours : un niveau, ou la grille du jour (S.mode). gameKey() identifie la grille jouée.
+const isDaily = () => S.mode === "daily";
+const gameKey = () => (isDaily() ? `daily-${S.daily.day}` : S.level);
 // retry : même grille, nouvel essai (les compteurs de la grille sont conservés).
 function newGame({ retry = false } = {}) {
   const run = retry && S.game?.run ? { ...S.game.run, attempts: S.game.run.attempts + 1 } : newRun();
-  S.game = { sig: P.reg.join(""), level: S.level, cells: new Array(P.n * P.n).fill(EMPTY), err: [], hearts: 3, run };
+  S.game = { sig: P.reg.join(""), level: gameKey(), cells: new Array(P.n * P.n).fill(EMPTY), err: [], hearts: 3, run };
   save();
 }
 
@@ -45,6 +49,7 @@ setInterval(tickTime, 5000);
 function startLevel(level, { animate = true } = {}) {
   clearHint();
   followHint = null;
+  if (isDaily()) leaveDaily();
   S.level = level;
   P = puzzleFor(level);
   if (!S.game || S.game.level !== level || S.game.sig !== P.reg.join("")) newGame();
@@ -90,7 +95,11 @@ function build() {
 }
 
 function renderHeader() {
-  $("lvl").textContent = t("level.short", { n: S.level });
+  if (isDaily()) $("lvl").innerHTML = `${iconSVG("sun")}<span>${shortDate(S.daily.day)}</span>`;
+  else $("lvl").textContent = t("level.short", { n: S.level });
+  $("lvl").setAttribute("aria-label", isDaily() ? t("daily.header", { d: shortDate(S.daily.day) }) : $("lvl").textContent);
+  $("btnDaily").hidden = isDaily();
+  $("btnLevels").hidden = !isDaily();
   const label = t("diff.label", { d: t(`diff.${diffTier(P.score)}`) });
   $("diff").title = label;
   $("diff").setAttribute("aria-label", label);
@@ -113,8 +122,12 @@ function renderHUD() {
   [...$("hearts").children].forEach((el, k) => { if (k >= h) el.classList.add("lost"); });
   const placed = S.game.cells.filter(s => s === INVADER).length;
   [...$("counter").children].forEach((el, k) => el.classList.toggle("off", k >= placed));
-  $("cHint").textContent = S.learning ? "∞" : S.bonus.hint;
-  $("bHint").classList.toggle("empty", !S.learning && !S.bonus.hint);
+  const locked = hintsLocked(S), left = learningLeft(S);
+  $("cHint").innerHTML = locked ? iconSVG("lock") : S.learning ? (left === Infinity ? "∞" : String(left)) : String(S.bonus.hint);
+  $("bHint").classList.toggle("locked", locked);
+  $("bHint").classList.toggle("empty", !locked && (S.learning ? left === 0 : !S.bonus.hint));
+  $("bHint").setAttribute("aria-label", locked ? t("hint.locked") : t("hint"));
+  $("proLabel").textContent = t(S.pro ? "menu.proOn" : "menu.pro");
   $("btnLearning").setAttribute("aria-checked", String(S.learning));
   $("soundState").textContent = S.sound ? "ON" : "OFF";
   $("soundState").classList.toggle("on", S.sound);
@@ -276,14 +289,14 @@ function hintApplied(h, cells) {
   return cells[h.cells[0]] !== CROSS; // fix : croix retirée
 }
 function checkFollow() {
-  if (!followHint || !S.game || followHint.level !== S.level) return;
+  if (!followHint || !S.game || followHint.level !== gameKey()) return;
   if (!hintApplied(followHint.hint, S.game.cells)) return;
   toast(t("hint.applied"));
   play("applied");
   followHint = null;
 }
 function showSteps(h) {
-  followHint = { hint: h, level: S.level };
+  followHint = { hint: h, level: gameKey() };
   clearHint();
   h.focus.forEach(i => cellEls[i].classList.add("focus"));
   h.cells.forEach(i => cellEls[i].classList.add("focus", "hl"));
@@ -293,14 +306,18 @@ function showSteps(h) {
 }
 $("bHint").onclick = () => {
   if (S.game.hearts <= 0) return;
-  if (pendingHint && pendingHint.level === S.level && pendingHint.sig === boardSig()) return showSteps(pendingHint.hint);
-  if (!S.learning && !S.bonus.hint) return toast(t("hint.none"));
+  if (pendingHint && pendingHint.level === gameKey() && pendingHint.sig === boardSig()) return showSteps(pendingHint.hint);
+  const d = hintDecision(S);
+  if (d.kind === "locked") return showPro("hint");
+  if (d.kind === "learningOut") return showPro("learning");
+  if (d.kind === "empty") return toast(t("hint.none"));
   const hint = findHint(P, S.game.cells, getLang());
-  if (!S.learning) S.bonus.hint--;
+  if (d.kind === "stock") S.bonus.hint--;
+  if (d.consume) S.learningUsed++;
   S.game.run.hints++;
   if (S.learning) S.game.run.hintsLearning++;
   renderHUD(); save();
-  pendingHint = { hint, sig: boardSig(), level: S.level };
+  pendingHint = { hint, sig: boardSig(), level: gameKey() };
   showLook(hint);
 };
 $("explainMore").onclick = () => { if (pendingHint) showSteps(pendingHint.hint); };
@@ -322,6 +339,7 @@ export const rewardFor = level => ({ hint: level % 2 === 0 ? 1 : 0 });
 
 function win() {
   tickTime();
+  if (isDaily()) return winDaily();
   const level = S.level, r = rewardFor(level), run = S.game.run, perfect = run.errors === 0; // aucune erreur, tous essais confondus
   S.stats = recordWin(S.stats, { level, n: P.n, run, perfect });
   const recap = t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(run.ms), tries: tn("tries", run.attempts) });
@@ -340,7 +358,12 @@ function win() {
       <div class="reward">${parts.map(p => `<span>${p}</span>`).join("")}</div>
       <button class="btn" id="next">${t("win.next", { n: level + 1 })}</button>
       <button class="btn ghost" id="winStats">${t("win.stats")}</button>`, { lock: true });
-    $("next").onclick = () => { closeModal(); startLevel(S.level); };
+    $("next").onclick = () => {
+      closeModal();
+      // Après le niveau 10, sans achat : proposer Pro une fois, puis continuer.
+      if (level === FREE_LEVELS && !S.pro) showPro("milestone", () => startLevel(S.level));
+      else startLevel(S.level);
+    };
     $("winStats").onclick = () => showStats(show); // « Compris » ramène à cette fenêtre
   };
   const showWithFanfare = () => { play("win"); show(); };
@@ -351,7 +374,7 @@ function win() {
 function lose() {
   play("lose");
   openModal(`<h2>${t("lose.title")}</h2><p class="small">${t("lose.text")}</p>
-    <button class="btn" id="retry">${t("lose.retry", { n: S.level })}</button>`, { lock: true });
+    <button class="btn" id="retry">${isDaily() ? t("daily.retry") : t("lose.retry", { n: S.level })}</button>`, { lock: true });
   $("retry").onclick = () => { closeModal(); newGame({ retry: true }); render(); };
 }
 
@@ -381,9 +404,11 @@ $("btnSound").onclick = () => {
 
 $("btnLearning").onclick = () => {
   play("tick");
+  if (!S.learning && learningLeft(S) === 0) return showPro("learning");
   S.learning = !S.learning;
   save(); renderHUD();
-  toast(t(S.learning ? "learning.on" : "learning.off"));
+  if (!S.learning) return toast(t("learning.off"));
+  toast(S.pro ? t("learning.on") : tn("learnLeft", learningLeft(S)));
 };
 
 /* ---------- Stats ---------- */
@@ -424,6 +449,101 @@ function showStats(onClose) {
 }
 $("btnStats").onclick = () => showStats();
 
+/* ---------- Invadoku Pro ---------- */
+// reason : "milestone" (fin du niveau 10), "hint" (indice verrouillé), "learning" (Comprendre épuisé), "menu".
+function showPro(reason = "menu", after) {
+  setMenu(false);
+  const done = () => { closeModal(); after?.(); };
+  if (S.pro) { toast(t("pro.active")); return after?.(); }
+  play("hint");
+  const item = k => `<li>${iconSVG("star")}<span>${t(`pro.b${k}`)}</span></li>`;
+  openModal(`<div class="big-star">${iconSVG("star")}</div><h2>${t("pro.title")}</h2>
+    <p class="small">${t(`pro.lead.${reason}`)}</p>
+    <ul class="pro-list">${[1, 2, 3, 4].map(item).join("")}</ul>
+    <button class="btn" id="proBuy">${t("pro.buy", { price: t("pro.price") })}</button>
+    <button class="btn ghost" id="proRestore">${t("pro.restore")}</button>
+    <button class="btn ghost" id="proLater">${t("pro.later")}</button>
+    ${store.simulated ? `<p class="small">${t("pro.simulated")}</p>` : ""}`, { lock: true });
+  $("proBuy").onclick = async () => {
+    const r = await store.purchase();
+    if (!r.ok) return;
+    S.pro = true; save(); renderHUD(); play("applied"); toast(t("pro.thanks")); done();
+  };
+  $("proRestore").onclick = async () => {
+    const r = await store.restore();
+    if (r.ok && r.owned) { S.pro = true; save(); renderHUD(); toast(t("pro.thanks")); done(); }
+    else toast(t("pro.restoreNone"));
+  };
+  $("proLater").onclick = done;
+}
+$("btnPro").onclick = () => showPro("menu");
+
+/* ---------- Grille du jour ---------- */
+const shortDate = day => { const [, m, d] = day.split("-"); return getLang() === "en" ? `${m}/${d}` : `${d}/${m}`; };
+
+function startDaily() {
+  setMenu(false);
+  const today = dayKey();
+  if (S.daily.day !== today) S.daily = { day: today, game: null, done: false, result: null };
+  if (S.daily.done) return showDailyResult({ again: true });
+  clearHint();
+  followHint = null;
+  if (!isDaily()) { S.levelGame = S.game; S.mode = "daily"; }
+  P = dailyPuzzle(today);
+  S.game = S.daily.game;
+  if (!S.game || S.game.sig !== P.reg.join("")) newGame();
+  S.game.run ||= newRun();
+  build(); render(); reveal(); save();
+}
+
+function leaveDaily() {
+  S.daily.game = S.daily.done ? null : S.game;
+  S.game = S.levelGame;
+  S.levelGame = null;
+  S.mode = "levels";
+}
+
+function winDaily() {
+  const run = S.game.run, perfect = run.errors === 0;
+  S.stats = recordWin(S.stats, { level: 0, n: P.n, run, perfect });
+  S.daily.done = true;
+  S.daily.result = { ms: run.ms, errors: run.errors, attempts: run.attempts };
+  grid.classList.add("won");
+  save();
+  const show = () => { play("win"); showDailyResult(); };
+  const invaders = cellEls.filter(d => d.classList.contains("inv"));
+  if (perfect && !reducedMotion()) setTimeout(show, explode($("fx"), invaders, () => play("boom")));
+  else setTimeout(show, 150);
+}
+
+function shareText() {
+  const r = S.daily.result;
+  return t("daily.shareText", { d: shortDate(S.daily.day), time: formatTime(r.ms), errors: tn("errors", r.errors),
+    tries: tn("tries", r.attempts), streak: tn("days", currentStreak(S.stats)) });
+}
+
+function showDailyResult({ again = false } = {}) {
+  const r = S.daily.result;
+  openModal(`<div class="big-inv">${INVADER_SVG}</div><h2>${t("daily.win")}</h2>
+    <p class="small">${t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(r.ms), tries: tn("tries", r.attempts) })}</p>
+    ${again ? `<p class="small">${t("daily.done")}</p>` : ""}
+    <button class="btn" id="dailyShare">${t("daily.share")}</button>
+    <button class="btn ghost" id="dailyBack">${t("daily.back")}</button>
+    <button class="btn ghost" id="winStats">${t("win.stats")}</button>`, { lock: true });
+  $("dailyShare").onclick = async () => {
+    const text = shareText();
+    try {
+      if (navigator.share) { await navigator.share({ text }); return; }
+    } catch { /* partage annulé ou refusé : on copie */ }
+    try { await navigator.clipboard.writeText(text); toast(t("daily.copied")); }
+    catch { toast(text); }
+  };
+  $("dailyBack").onclick = () => { closeModal(); startLevel(S.level); };
+  $("winStats").onclick = () => showStats(showDailyResult);
+}
+$("btnDaily").onclick = () => startDaily();
+$("btnLevels").onclick = () => { setMenu(false); startLevel(S.level); };
+
 $("btnSettings").onclick = () => {
   setMenu(false);
   openModal(`<h2>${t("settings.title")}</h2>
@@ -438,12 +558,14 @@ $("btnSettings").onclick = () => {
   $("go").onclick = () => {
     const v = Math.max(1, Math.min(S.maxLevel, parseInt($("optLvl").value, 10) || 1));
     closeModal();
-    if (v !== S.level) { S.game = null; startLevel(v); }
+    if (isDaily()) { if (v !== S.level) S.levelGame = null; startLevel(v); }
+    else if (v !== S.level) { S.game = null; startLevel(v); }
   };
   $("restart").onclick = () => { closeModal(); newGame({ retry: true }); render(); };
   $("reset").onclick = () => { $("confirm").hidden = false; };
   $("no").onclick = () => { $("confirm").hidden = true; };
-  $("yes").onclick = () => { const lang = S.lang; S = defaultState(); S.lang = lang; save(); closeModal(); startLevel(1); };
+  // L'achat Pro est conservé : il appartient au joueur, pas à la progression.
+  $("yes").onclick = () => { const { lang, pro, sound } = S; S = defaultState(); Object.assign(S, { lang, pro, sound }); save(); closeModal(); startLevel(1); };
 };
 
 /* ---------- Écran d'accueil ---------- */
@@ -459,6 +581,13 @@ function setupSplash(firstVisit) {
   document.querySelectorAll(".lang-toggle button").forEach(b => {
     b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); };
   });
+  $("playDaily").onclick = () => {
+    const sp = $("splash");
+    sp.classList.add("out");
+    startTimer();
+    play("start");
+    setTimeout(() => { sp.hidden = true; startDaily(); }, 350);
+  };
   $("play").onclick = () => {
     const sp = $("splash");
     sp.classList.add("out");
@@ -481,6 +610,7 @@ function applyLang() {
   document.querySelector('meta[name="description"]')?.setAttribute("content", t("app.description"));
   pendingHint = null; // un indice déjà calculé est dans l'ancienne langue
   if (P) { renderHeader(); render(); }
+  renderHUD();
   renderPlayLabel();
 }
 
@@ -488,6 +618,7 @@ function applyLang() {
 hydrateIcons();
 setLang(S.lang || detectLang());
 setSoundEnabled(S.sound);
+if (S.mode === "daily") leaveDaily(); // au lancement, on repart des niveaux ; la grille du jour reste sauvegardée
 startLevel(S.level, { animate: false }); // la vague part quand l'écran d'accueil se ferme
 setupSplash(S.level === 1 && S.game.cells.every(s => s === EMPTY));
 applyLang();
