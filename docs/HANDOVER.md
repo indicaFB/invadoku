@@ -1,6 +1,9 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 29/11/2026, version **0.9.3** (branche `main`). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 30/11/2026, version **0.9.3**. Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+
+- Branche de travail **`feat/capacitor`** (sur GitHub, **pas encore fusionnée dans `main`** : Fred a choisi « plus tard » le 29/11). Elle contient l'emballage iOS/Android ; la version web y est identique à `main`.
+- **Mode de travail avec Fred** : pour ce qu'il doit faire lui-même (comptes, consoles, installations), **une seule étape à la fois**, numérotée (« Étape 2/5 »), en mots simples sans jargon, puis attendre qu'il confirme. Demander avant tout envoi sur GitHub ou toute fusion dans `main` (le site public en dépend, voir § 7).
 
 ## 1. Le jeu en bref
 
@@ -47,17 +50,35 @@ Décisions déjà prises : Capacitor 8 (même code web), identifiant d'app **`ap
 | # | Tâche | Notes |
 |---|---|---|
 | 1 | ~~Emballage Capacitor (iOS + Android)~~ **fait** | `capacitor.config.json`, dossiers `ios/` (Swift Package Manager, sans CocoaPods) et `android/`. `tools/build-web.mjs` prépare `www/` (sans `tests/`, `tools/`, `docs/`). Portrait seul sur iPhone et Android ; iPad garde toutes les orientations |
-| 2 | Achat réel | Remplacer `store` dans `js/pro.js` (RevenueCat ou `cordova-plugin-purchase`). Afficher le prix local renvoyé par le store au lieu de la clé `pro.price`. Garder « Restaurer » |
+| 2 | Achat réel | Remplacer `store` dans `js/pro.js`. **Recommandé : plugin direct** (`cordova-plugin-purchase`) plutôt que RevenueCat, qui envoie des données à ses serveurs (casserait « aucune donnée, aucun serveur »). Afficher le prix local renvoyé par le store au lieu de la clé `pro.price`. Garder « Restaurer ». Nécessite le compte Apple régularisé (§ 4 bis) |
 | 3 | ~~`DEV_UNLOCK = false` dans le build store~~ **fait** | Automatique dans `www/` (`tools/build-web.mjs`), testé |
 | 4 | ~~Service worker~~ **fait** | Pas copié dans `www/` ; `data-build="native"` empêche son enregistrement |
 | 5 | Icônes et écrans de lancement | `npm run icons` génère les PNG web ; il faut les formats iOS/Android (ex. `@capacitor/assets`) |
 | 6 | Fiches des stores | Nom, sous-titre, description FR/EN, mots-clés, captures (tailles imposées), catégorie Jeux > Réflexion |
 | 7 | Confidentialité | Page publique courte : aucune donnée collectée. App Privacy (Apple) et Data safety (Google) : « aucune donnée » |
-| 8 | Comptes | Apple Developer 99 $/an (Mac + Xcode nécessaires), Google Play 25 $ une fois. Programmes petits développeurs : commission 15 % |
+| 8 | Comptes | Apple : **abonné**, mais compte à régulariser (§ 4 bis). Google Play (25 $ une fois) : **pas encore créé** ; un compte personnel neuf doit faire un **test fermé de 12 testeurs pendant 14 jours** avant la production. Small Business Program Apple (15 %) : à demander |
 | 9 | Vérifications | Nom « Invadoku » (INPI, EUIPO, WIPO ; proximité avec « Space Invaders », marque Taito), domaine, partage familial sur l'achat |
-| 10 | Tests sur appareils | TestFlight (iOS), test interne Play Console (Android) ; tester achat, restauration, hors ligne, sons en mode silencieux |
+| 10 | Tests sur appareils | Simulateur iPhone : **fait** le 29/11 (accueil, règles, grille, double tap, sauvegarde). Reste sur vrais appareils via TestFlight et test fermé Play : achat, restauration, hors ligne, sons en mode silencieux, partage de la grille du jour, god mode absent |
 
-Questions encore ouvertes : prix final par pays ; nom du développeur affiché ; RevenueCat (gratuit sous un seuil de revenus) ou plugin direct ; écran de lancement (reprendre le logo animé ?).
+Questions encore ouvertes : prix final par pays ; nom du développeur affiché (dépend de la réponse d'Apple, § 4 bis) ; **iPad oui ou non** (si oui, captures iPad obligatoires ; « iPhone seulement » simplifie la fiche) ; écran de lancement (reprendre le logo animé ?).
+
+Ordre proposé pour la suite : vérifier le nom (9) → icônes et écran de lancement (5) → achat réel (2, après régularisation du compte) → confidentialité (7) → fiches (6) → TestFlight / test fermé Play (10).
+
+## 4 bis. Côté Fred : où on en est
+
+**Compte Apple Developer** : abonnement payé le 29/11/2026 (contrat apps gratuites actif jusqu'au 29/11/2027). **Problème** : le compte (équipe) s'appelle **microStory**, une société **fermée**, avec son ancienne adresse ; Invadoku serait affiché « par microStory ». L'ancienne app **« microStory – micro lecture » (iOS 1.3.8) est toujours en vente** sur ce compte. Ne **pas** supprimer ce compte : c'est celui qui vient d'être renouvelé.
+- Le 29/11, Fred a écrit au support Apple Developer (Membership and Account) : convertir le compte en **compte individuel** à son nom, sinon rembourser le renouvellement pour se réinscrire en particulier ; et retirer de la vente l'app microStory. **Réponse attendue.**
+- **En pause d'ici là** : contrat Paid Apps (l'ancien a expiré en 2021) et statut de commerçant UE (DSA : coordonnées affichées publiquement en Europe, prévoir un e-mail dédié).
+
+| Étape | État |
+|---|---|
+| 1/5 Installer Xcode | **Fait** : Xcode 27.2, licence acceptée, simulateur iOS 27.2 installé |
+| 2/5 Régulariser le compte Apple | **En attente** de la réponse du support |
+| 3/5 Signer Paid Apps (banque, W-8BEN avec convention France–USA) | Après l'étape 2 |
+| 4/5 Réserver l'identifiant `app.invadoku` (developer.apple.com → Identifiers, In-App Purchase coché) et demander le Small Business Program | Après l'étape 2 |
+| 5/5 Créer la fiche de l'app dans App Store Connect (nom, langue, SKU) | Après la vérification du nom (tâche 9) |
+
+Android Studio n'est pas installé sur le Mac (nécessaire pour tester Android).
 
 ## 5. Travailler sur le code
 
@@ -85,7 +106,7 @@ npm run cap:android # idem + ouvre Android Studio
 
 **Aperçu en ligne** : artifact claude.ai privé `https://claude.ai/artifact/Lq5vqjNHhTP8Dv2VMhz1yQ`, republié depuis `dist/invadoku.html` après chaque changement (`npm run artifact`, puis publication sur la même URL).
 
-**Vérification** : tester chaque modification dans un navigateur (Playwright est disponible dans les sessions cloud) avant de l'annoncer.
+**Vérification** : tester chaque modification dans un navigateur (Playwright est disponible dans les sessions cloud) avant de l'annoncer. Pour l'app iOS sur ce Mac : `npm run cap:sync`, puis compiler avec `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath <dossier> build` et lancer `App.app` dans le simulateur (iPhone 18 Pro). Un premier essai a révélé que le double tap zoomait la vue web iOS : corrigé dans `www/` (`user-scalable=no`, version web inchangée).
 
 ## 6. Structure
 
@@ -108,7 +129,15 @@ js/fx.js              explosion de pixels
 sw.js, manifest.webmanifest, fonts/, icons/
 tests/                node --test
 tools/                serve.mjs, make-icons.mjs, build-artifact.mjs, build-web.mjs
+.vercelignore         fichiers exclus du site web (ios/, android/, www/, tests/, tools/, docs/…)
 capacitor.config.json identifiant app.invadoku, dossier web www/
 ios/, android/         projets natifs Capacitor (www/ copié dedans par cap sync)
 docs/SORTIE.md        liste de sortie détaillée
 ```
+
+## 7. Site web (Vercel)
+
+- Projet Vercel `invadoku`, relié au dépôt GitHub. **Production = branche `main`** : chaque version poussée sur `main` met le site public à jour automatiquement. Il doit rester en ligne et à jour à chaque version pendant la préparation des stores.
+- Toute autre branche poussée crée seulement un **aperçu** (lien séparé), protégé par connexion Vercel. Pour le vérifier depuis le Mac : `vercel curl <URL complète de l'aperçu>/chemin` (la CLI est connectée au compte ; `vercel ls invadoku` liste les déploiements).
+- `.vercelignore` garde le site identique à la version web : vérifié sur l'aperçu de `feat/capacitor` le 29/11 (jeu servi, god mode et service worker actifs, `ios/`, `android/`, `tests/` en 404).
+- Avant de fusionner `feat/capacitor` dans `main` : demander l'accord de Fred.
