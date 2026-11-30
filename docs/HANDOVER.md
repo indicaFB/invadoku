@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 29/11/2026, version **0.9.3** (branche `main`). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 30/11/2026, version **0.9.13** (branche `main`, en ligne sur Vercel). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 ## 1. Le jeu en bref
 
@@ -15,16 +15,19 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 
 | Domaine | Contenu |
 |---|---|
-| Niveaux | Grilles générées, solution unique, graine fixe par niveau (mêmes grilles pour tous). Taille 5×5 → 9×9 par tranches ; difficulté montante dans chaque tranche (`js/levels.js`, `js/rater.js`) |
+| Niveaux | Grilles générées, solution unique, graine fixe par niveau (mêmes grilles pour tous). Taille 5×5 → 9×9 par tranches ; difficulté montante dans chaque tranche ; un niveau sur 3 est une respiration (facile, 2 cases isolées) (`js/levels.js`, `js/rater.js`) |
 | Gestes | 1 tap : poser ou effacer une croix. Double tap : envahisseur. Glisser : croix en série. Flash sur chaque case modifiée |
+| Remplir | Bouton à côté d'Indice, gratuit et illimité : barre les cases vides bloquées par les envahisseurs posés (ligne, colonne, zone, voisines), en cascade. Logique : `blockedCells()` dans `js/rules.js` |
+| Progression | Ligne au-dessus de la grille (HUD). Ne compte que ce que le jeu a vérifié (envahisseurs, cases qu'ils excluent, croix d'erreur), jamais les croix du joueur, pour ne pas révéler la solution. Constante `SHOW_PROGRESS` dans `js/app.js` |
+| Victoire | Les cases encore vides se barrent toutes seules, en cascade, avant l'écran de victoire |
 | Vies | 3 par grille ; erreur = case rouge verrouillée. « Sans faute » = aucune erreur sur la grille, tous essais confondus → explosion de pixels |
-| Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case) + secours. FR et EN |
-| Grille du jour | 7×7, graine = date, identique pour tous ; carte de partage sans spoiler (partage natif ou presse-papiers) |
+| Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case avec la raison de chaque case interdite) + secours. FR et EN. Case ciblée : contour blanc épais qui pulse |
+| Grille du jour | 7×7, graine = date, identique pour tous ; carte de partage sans spoiler (partage natif ou presse-papiers). Une fois faite, le bouton de l'accueil est grisé mais reste cliquable (il ouvre le résultat) |
 | Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, temps par taille, barres d'erreurs des 20 dernières grilles (`js/stats.js`) |
 | Langues | FR/EN, sélecteur sur l'écran d'accueil, langue du téléphone par défaut (`js/i18n.js`). « Comprendre » = « Learning » en anglais |
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |
-| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer et Grille du jour |
+| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer et Grille du jour (icône soleil), numéro de version en bas à droite |
 
 ## 3. Modèle économique (codé, achat simulé)
 
@@ -63,7 +66,7 @@ Questions encore ouvertes : prix final par pays ; nom du développeur affiché ;
 
 ```bash
 npm start          # serveur local http://localhost:8080 (+ adresse wifi pour le téléphone)
-npm test           # 40 tests (node --test) : générateur, difficulté, indices FR/EN, stats, Pro, sauvegarde, i18n
+npm test           # 44 tests (node --test) : générateur, difficulté, indices FR/EN, règles (Remplir), stats, Pro, sauvegarde, i18n
 npm run artifact   # dist/invadoku.html : le jeu en une page unique (aperçu claude.ai)
 npm run icons      # icônes PNG depuis le sprite
 ```
@@ -77,7 +80,9 @@ npm run icons      # icônes PNG depuis le sprite
 - Thème sombre uniquement. Police pixel : Press Start 2P (attention, certains accents en majuscules s'affichent mal : éviter `text-transform: uppercase` sur cette police).
 - Commits en français, identité `Invadoku <invadoku@localhost>`.
 
-**Aperçu en ligne** : artifact claude.ai privé `https://claude.ai/artifact/Lq5vqjNHhTP8Dv2VMhz1yQ`, republié depuis `dist/invadoku.html` après chaque changement (`npm run artifact`, puis publication sur la même URL).
+**Mise en ligne** : Vercel publie `main`. Travailler sur la branche de session, puis passer sur `main` après accord. En mode Auto, le push vers `main` est refusé par le contrôle de sécurité : fusionner depuis GitHub (« Create a merge commit » ou « Squash and merge », éviter « Rebase and merge » qui désaligne la branche de session), ou passer la session en « Accept edits ». Après mise en ligne : fermer et rouvrir l'app (cache du service worker), vérifier la version sur l'accueil.
+
+**Aperçu claude.ai** : artifact privé `https://claude.ai/artifact/Lq5vqjNHhTP8Dv2VMhz1yQ`, encore en 0.9.10. Pour le remplacer, le service impose de relire toute la version en ligne (~116 000 tokens, polices intégrées) : trop lourd. Publier plutôt `dist/invadoku.html` sur une nouvelle URL si un aperçu est utile.
 
 **Vérification** : tester chaque modification dans un navigateur (Playwright est disponible dans les sessions cloud) avant de l'annoncer.
 
@@ -90,7 +95,7 @@ js/app.js             interface : rendu, gestes, indices, fenêtres, Pro, grille
 js/generator.js       grilles à solution unique
 js/rater.js           note de difficulté
 js/levels.js          progression des niveaux, grille du jour
-js/rules.js           règles, états de case
+js/rules.js           règles, états de case, cases bloquées (Remplir)
 js/hints.js           indices expliqués (FR/EN)
 js/i18n.js            textes FR/EN
 js/stats.js           statistiques
