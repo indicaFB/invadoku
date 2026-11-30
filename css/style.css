@@ -138,7 +138,13 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .btn.danger{background:var(--danger);color:#fff}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .row label{font-weight:500}
-.row input[type=number]{width:90px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 15px var(--font-body)}
+.row.tight{gap:8px;justify-content:flex-end}
+.row .btn{padding:10px 14px}
+.sheet a.btn{text-decoration:none;text-align:center}
+.lang-toggle.inline{position:static}
+.row .pill{font:700 12px/1 var(--font-body);padding:6px 10px;border-radius:8px;background:var(--line);color:var(--muted)}
+.row .pill.on{background:var(--accent);color:var(--on-accent)}
+.row input[type=number]{width:72px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 15px var(--font-body)}
 .switch{width:48px;height:28px;accent-color:var(--accent)}
 /* Stats */
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

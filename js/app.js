@@ -615,29 +615,44 @@ function showDailyResult({ again = false } = {}) {
 $("btnDaily").onclick = () => startDaily();
 $("btnLevels").onclick = () => { setMenu(false); startLevel(S.level); };
 
-$("btnSettings").onclick = () => {
-  setMenu(false);
+const CONTACT = "fredben7@protonmail.com";
+$("btnSettings").onclick = () => { setMenu(false); openSettings(); };
+
+function openSettings() {
+  const v = document.documentElement.dataset.version || "";
+  const lang = getLang();
+  const langBtn = l => `<button role="radio" data-lang="${l}" aria-checked="${l === lang}">${l.toUpperCase()}</button>`;
+  const mail = `mailto:${CONTACT}?subject=${encodeURIComponent(`Invadoku ${v}`)}`;
   openModal(`<h2>${t("settings.title")}</h2>
     <div class="row"><label for="optLvl">${t("settings.goto", { n: S.maxLevel })}</label>
-      <input type="number" id="optLvl" min="1" max="${S.maxLevel}" value="${S.level}"></div>
-    <button class="btn" id="go">${t("settings.go")}</button>
-    <button class="btn ghost" id="restart">${t("settings.restart")}</button>
+      <span class="row tight"><input type="number" id="optLvl" min="1" max="${S.maxLevel}" value="${S.level}"><button class="btn" id="go">${t("settings.go")}</button></span></div>
+    <div class="row"><span>${t("settings.lang")}</span>
+      <div class="lang-toggle inline" role="radiogroup" aria-label="${t("settings.lang")}">${langBtn("fr")}${langBtn("en")}</div></div>
+    <div class="row"><span>Invadoku Pro</span>
+      ${S.pro ? `<span class="pill on">${t("settings.proOn")}</span>` : `<button class="btn" id="proOpen">${t("settings.proUnlock")}</button>`}</div>
+    ${DEV_UNLOCK && S.pro ? `<button class="btn ghost" id="proReset">${t("settings.proReset")}</button>` : ""}
+    <a class="btn ghost" id="contact" href="${mail}">${t("settings.contact")}</a>
     <button class="btn ghost" id="reset">${t("settings.reset")}</button>
     <div id="confirm" hidden><p class="small">${t("settings.confirm")}</p>
       <div class="row"><button class="btn ghost" id="no">${t("settings.cancel")}</button><button class="btn danger" id="yes">${t("settings.erase")}</button></div></div>
-    <p class="small">${t("settings.version", { v: document.documentElement.dataset.version || "" })}</p>`);
+    <p class="small">${t("settings.version", { v })}</p>`);
   $("go").onclick = () => {
     const v = Math.max(1, Math.min(S.maxLevel, parseInt($("optLvl").value, 10) || 1));
     closeModal();
     if (isDaily()) { if (v !== S.level) S.levelGame = null; startLevel(v); }
     else if (v !== S.level) { S.game = null; startLevel(v); }
   };
-  $("restart").onclick = () => { closeModal(); newGame({ retry: true }); render(); };
+  $("sheet").querySelectorAll(".lang-toggle button").forEach(b => {
+    b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); openSettings(); };
+  });
+  if ($("proOpen")) $("proOpen").onclick = () => showPro("menu", openSettings);
+  // Test seulement (DEV_UNLOCK) : remet l'achat Pro à zéro pour revoir le parcours d'achat.
+  if ($("proReset")) $("proReset").onclick = () => { S.pro = false; save(); renderHUD(); play("erase"); toast(t("settings.proResetDone")); openSettings(); };
   $("reset").onclick = () => { $("confirm").hidden = false; };
   $("no").onclick = () => { $("confirm").hidden = true; };
   // L'achat Pro est conservé : il appartient au joueur, pas à la progression.
   $("yes").onclick = () => { const { lang, pro, sound } = S; S = defaultState(); Object.assign(S, { lang, pro, sound }); save(); closeModal(); startLevel(1); };
-};
+}
 
 /* ---------- Écran d'accueil ---------- */
 function setupSplash(firstVisit) {
