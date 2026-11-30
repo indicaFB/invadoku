@@ -29,7 +29,7 @@ Emballer le même code avec Capacitor :
 | Google Play | 25 $ une fois | Android Studio |
 | App Store | 99 $/an | Mac + Xcode |
 
-Étapes : `npm i @capacitor/core @capacitor/cli`, `npx cap init Invadoku`, `npx cap add android` / `ios`, copier les fichiers web, générer les icônes aux formats des stores.
+Fait : Capacitor 8, projets `ios/` et `android/`, identifiant `app.invadoku`, `npm run cap:sync`. Reste : générer les icônes aux formats des stores.
 
 ## 4. Modèle économique (en place dans le code)
 
@@ -45,7 +45,7 @@ L'offre Pro s'affiche à la fin du niveau 10, en touchant un indice verrouillé,
 « Réinitialiser la progression » conserve l'achat.
 
 ### À brancher à l'emballage (Capacitor)
-- **Couper le god mode** : `DEV_UNLOCK = false` dans `js/pro.js` (Apple refuse les fonctions cachées, règle 2.3.1).
+- [x] **Couper le god mode** : fait automatiquement par `npm run build:web` dans les apps (Apple refuse les fonctions cachées, règle 2.3.1).
 - Remplacer `store` dans `js/pro.js` par le module d'achat (RevenueCat ou `cordova-plugin-purchase`), produit non consommable `invadoku_pro`.
 - Afficher le prix renvoyé par le store à la place de `pro.price` (prix local et devise).
 - Garder le bouton « Restaurer mes achats » (exigé par Apple et Google).

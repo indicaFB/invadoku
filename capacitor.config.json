@@ -1,0 +1,8 @@
+{
+  "appId": "app.invadoku",
+  "appName": "Invadoku",
+  "webDir": "www",
+  "backgroundColor": "#0E1124",
+  "ios": { "contentInset": "never", "backgroundColor": "#0E1124" },
+  "android": { "backgroundColor": "#0E1124" }
+}

@@ -1,0 +1,8 @@
+# Site web (Vercel) : seulement les fichiers du jeu, comme avant l'emballage des apps.
+ios/
+android/
+www/
+capacitor.config.json
+tests/
+tools/
+docs/
