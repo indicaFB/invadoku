@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 29/11/2026, version **0.9.3** (branche `main`). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 30/11/2026, version **0.9.10** (branche `main`, publiée sur Vercel). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 ## 1. Le jeu en bref
 
@@ -15,16 +15,18 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 
 | Domaine | Contenu |
 |---|---|
-| Niveaux | Grilles générées, solution unique, graine fixe par niveau (mêmes grilles pour tous). Taille 5×5 → 9×9 par tranches ; difficulté montante dans chaque tranche (`js/levels.js`, `js/rater.js`) |
+| Niveaux | Grilles générées, solution unique, graine fixe par niveau (mêmes grilles pour tous). Taille 5×5 → 9×9 par tranches ; difficulté montante dans chaque tranche (`js/levels.js`, `js/rater.js`). Un niveau sur 3 est une **respiration** (score de début de tranche, 2 cases isolées imposées) ; ailleurs, à score proche, la grille avec le plus de cases isolées est choisie |
 | Gestes | 1 tap : poser ou effacer une croix. Double tap : envahisseur. Glisser : croix en série. Flash sur chaque case modifiée |
 | Vies | 3 par grille ; erreur = case rouge verrouillée. « Sans faute » = aucune erreur sur la grille, tous essais confondus → explosion de pixels |
-| Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case) + secours. FR et EN |
+| HUD | Cœurs, envahisseurs trouvés, **ligne de progression** en bas du cadre. Elle ne compte que ce que le jeu a vérifié (envahisseurs trouvés, cases qu'ils excluent, croix d'erreur) pour ne pas révéler la solution. `SHOW_PROGRESS` dans `js/app.js` pour la masquer |
+| Victoire | Au dernier envahisseur, les cases vides se barrent en cascade (450 ms max), puis écran de victoire |
+| Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case) + secours. FR et EN. « Test d'une case » donne la raison de chaque case interdite. Case visée : contour blanc qui pulse (sa couleur de zone ne change pas) |
 | Grille du jour | 7×7, graine = date, identique pour tous ; carte de partage sans spoiler (partage natif ou presse-papiers) |
 | Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, temps par taille, barres d'erreurs des 20 dernières grilles (`js/stats.js`) |
 | Langues | FR/EN, sélecteur sur l'écran d'accueil, langue du téléphone par défaut (`js/i18n.js`). « Comprendre » = « Learning » en anglais |
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |
-| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer et Grille du jour |
+| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer et Grille du jour (avec icône soleil) |
 
 ## 3. Modèle économique (codé, achat simulé)
 
@@ -40,7 +42,15 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 - Règles dans `js/pro.js` (fonctions pures, testées). L'objet `store` y est **simulé** : c'est le point de branchement de l'achat réel.
 - **God mode de test** : sur l'écran d'accueil, toucher dans l'ordre les 4 envahisseurs de la mini-grille (haut → bas) en < 4 s → Pro ON/OFF. **`DEV_UNLOCK = false` obligatoire pour les builds des stores** (règle Apple 2.3.1).
 
-## 4. Prochaine étape : sortie sur les stores
+## 4. Points ouverts sur le jeu (session du 29/11)
+
+| # | Sujet | État |
+|---|---|---|
+| 1 | Interrupteur joueur pour la ligne de progression (Réglages) | Non fait : demande `SCHEMA` 5 dans `js/storage.js` |
+| 2 | Aperçu claude.ai | En 0.9.3, à republier |
+| 3 | Réglage de la difficulté | `BANDS`, `BREATHER`, `BREATHER_SINGLES`, `SINGLES_SLACK` en haut de `js/levels.js`. Sur les niveaux 1–120 : paliers vert/orange/rouge 11/65/44 (contre 7/30/83 en 0.9.7) ; 68 niveaux avec 2 cases isolées ou plus (contre 13) |
+
+## 5. Prochaine étape : sortie sur les stores
 
 Décisions déjà prises : Capacitor (même code web), achat unique non consommable `invadoku_pro`, pas de pub, pas de compte, pas de serveur.
 
@@ -59,11 +69,11 @@ Décisions déjà prises : Capacitor (même code web), achat unique non consomma
 
 Questions encore ouvertes : prix final par pays ; nom du développeur affiché ; RevenueCat (gratuit sous un seuil de revenus) ou plugin direct ; écran de lancement (reprendre le logo animé ?).
 
-## 5. Travailler sur le code
+## 6. Travailler sur le code
 
 ```bash
 npm start          # serveur local http://localhost:8080 (+ adresse wifi pour le téléphone)
-npm test           # 40 tests (node --test) : générateur, difficulté, indices FR/EN, stats, Pro, sauvegarde, i18n
+npm test           # 42 tests (node --test) : générateur, difficulté, indices FR/EN, stats, Pro, sauvegarde, i18n
 npm run artifact   # dist/invadoku.html : le jeu en une page unique (aperçu claude.ai)
 npm run icons      # icônes PNG depuis le sprite
 ```
@@ -77,11 +87,13 @@ npm run icons      # icônes PNG depuis le sprite
 - Thème sombre uniquement. Police pixel : Press Start 2P (attention, certains accents en majuscules s'affichent mal : éviter `text-transform: uppercase` sur cette police).
 - Commits en français, identité `Invadoku <invadoku@localhost>`.
 
-**Aperçu en ligne** : artifact claude.ai privé `https://claude.ai/artifact/Lq5vqjNHhTP8Dv2VMhz1yQ`, republié depuis `dist/invadoku.html` après chaque changement (`npm run artifact`, puis publication sur la même URL).
+**Publication** : le site Vercel est construit depuis `main`. Travailler sur la branche de session, puis, avec l'accord du propriétaire à chaque fois, avancer `main` (avance rapide uniquement : vérifier `git merge-base --is-ancestor origin/main HEAD`). Sur le téléphone : fermer puis rouvrir l'app (cache du service worker), contrôler la version dans Menu › Réglages.
+
+**Aperçu claude.ai** : artifact privé `https://claude.ai/artifact/Lq5vqjNHhTP8Dv2VMhz1yQ`, **resté en 0.9.3** (pas republié pendant la session du 29/11). `npm run artifact` produit `dist/invadoku.html` à jour ; republier sur la même URL demande de relire d'abord la version en ligne en entier.
 
 **Vérification** : tester chaque modification dans un navigateur (Playwright est disponible dans les sessions cloud) avant de l'annoncer.
 
-## 6. Structure
+## 7. Structure
 
 ```
 index.html            page unique
