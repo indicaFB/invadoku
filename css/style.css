@@ -183,6 +183,8 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash .btn{min-width:220px;font:400 13px/1.4 var(--font-pixel);padding:16px 20px;animation:pulse 1.2s steps(2) infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px var(--line)}}
 .splash .small{margin:0}
+.splash .btn.ghost.done{opacity:.45;filter:grayscale(1)}
+.splash-version{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;font:400 9px/1 var(--font-pixel);color:var(--muted);opacity:.7}
 .splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
 #playDaily{display:flex;align-items:center;justify-content:center;gap:10px}
