@@ -648,6 +648,7 @@ function setupSplash(firstVisit) {
   const zones = [0, 0, 1, 1, 0, 0, 1, 1, 3, 2, 2, 1, 3, 2, 2, 2], inv = [1, 7, 8, 14];
   $("splashGrid").innerHTML = zones.map((g, i) =>
     `<i style="--rc:var(--r${g + 1});animation-delay:${(i % 5) * 0.3}s">${inv.includes(i) ? INVADER_SVG : ""}</i>`).join("");
+  $("splashVersion").textContent = `v${document.documentElement.dataset.version || ""}`;
   renderPlayLabel();
   if (DEV_UNLOCK) {
     const god = godTracker();
@@ -681,6 +682,8 @@ function setupSplash(firstVisit) {
 
 function renderPlayLabel() {
   $("play").textContent = S.level > 1 ? t("splash.playLevel", { n: S.level }) : t("splash.play");
+  // Grille du jour déjà faite : bouton grisé, mais toujours cliquable (ouvre le résultat).
+  $("playDaily").classList.toggle("done", S.daily.done && S.daily.day === dayKey());
 }
 
 /* ---------- Langue ---------- */
