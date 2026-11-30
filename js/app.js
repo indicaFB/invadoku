@@ -373,7 +373,7 @@ $("explainMore").onclick = () => { if (pendingHint) showSteps(pendingHint.hint);
 $("explainSelf").onclick = () => { $("explain").hidden = true; document.body.classList.remove("hint-open"); toast(t("hint.again")); };
 $("explainOk").onclick = clearHint;
 
-// Remplir : barre toutes les cases vides bloquées par les envahisseurs posés (ligne, colonne, voisines).
+// Remplir : barre toutes les cases vides bloquées par les envahisseurs posés (ligne, colonne, zone, voisines).
 // Gratuit et illimité : les envahisseurs posés sont forcément justes, donc ces croix aussi.
 $("bFill").onclick = () => {
   if (!S.game || S.game.hearts <= 0) return;
