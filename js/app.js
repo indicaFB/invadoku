@@ -1,6 +1,6 @@
 // Interface du jeu : rendu, gestes, bonus, fenêtres, écran d'accueil.
 import { puzzleFor, dailyPuzzle, diffTier } from "./levels.js";
-import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf, attacks } from "./rules.js";
+import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf, attacks, blockedCells } from "./rules.js";
 import { findHint } from "./hints.js";
 import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG, iconSVG } from "./sprites.js";
 import { loadState, saveState, defaultState } from "./storage.js";
@@ -179,21 +179,27 @@ function place(i) {
 // Renvoie la durée de la cascade (ms) pour décaler l'écran de victoire.
 const CASCADE_STEP = 18, CASCADE_MAX = 450;
 function autoCross() {
-  const G = S.game, empty = [];
-  G.cells.forEach((s, i) => { if (s === EMPTY) empty.push(i); });
-  if (!empty.length) return 0;
+  const empty = [];
+  S.game.cells.forEach((s, i) => { if (s === EMPTY) empty.push(i); });
+  return crossCascade(empty);
+}
+
+// Barre une liste de cases vides en cascade (flash sur chacune). Renvoie la durée (ms).
+function crossCascade(list) {
+  const G = S.game;
+  if (!list.length) return 0;
   const cross = i => {
-    if (S.game !== G) return; // partie quittée entre-temps
+    if (S.game !== G || G.cells[i] !== EMPTY) return; // partie quittée ou case touchée entre-temps
     G.cells[i] = CROSS;
     renderCell(i);
     const d = cellEls[i];
     d.classList.remove("tap"); void d.offsetWidth; d.classList.add("tap");
   };
-  if (reducedMotion()) { empty.forEach(cross); return 0; }
-  const step = Math.min(CASCADE_STEP, CASCADE_MAX / empty.length);
+  if (reducedMotion()) { list.forEach(cross); return 0; }
+  const step = Math.min(CASCADE_STEP, CASCADE_MAX / list.length);
   play("cross");
-  empty.forEach((i, k) => setTimeout(() => cross(i), k * step));
-  return Math.round(empty.length * step);
+  list.forEach((i, k) => setTimeout(() => cross(i), k * step));
+  return Math.round(list.length * step);
 }
 
 // Flash blanc sur l'envahisseur qui s'allume dans la barre du haut.
@@ -366,6 +372,17 @@ $("bHint").onclick = () => {
 $("explainMore").onclick = () => { if (pendingHint) showSteps(pendingHint.hint); };
 $("explainSelf").onclick = () => { $("explain").hidden = true; document.body.classList.remove("hint-open"); toast(t("hint.again")); };
 $("explainOk").onclick = clearHint;
+
+// Remplir : barre toutes les cases vides bloquées par les envahisseurs posés (ligne, colonne, voisines).
+// Gratuit et illimité : les envahisseurs posés sont forcément justes, donc ces croix aussi.
+$("bFill").onclick = () => {
+  if (!S.game || S.game.hearts <= 0) return;
+  const G = S.game;
+  if (!G.cells.includes(INVADER)) return toast(t("fill.none"));
+  const list = blockedCells(P, G.cells);
+  if (!list.length) return toast(t("fill.done"));
+  setTimeout(() => { if (S.game === G) save(); }, crossCascade(list) + 20);
+};
 
 // Recommencer la grille (bouton du bas) : 2e tap dans les 2,5 s pour confirmer. Compte comme un nouvel essai.
 let resetArmed = 0;

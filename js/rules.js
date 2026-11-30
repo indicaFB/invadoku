@@ -22,4 +22,14 @@ export function whyAttack(P, q, j) {
   return "near";
 }
 
+// Cases vides bloquées par un envahisseur posé : même ligne, même colonne ou case voisine (diagonales comprises).
+export function blockedCells(P, cells) {
+  const out = [];
+  cells.forEach((s, i) => {
+    if (s !== EMPTY) return;
+    if (cells.some((q, j) => q === INVADER && attacks(P, i, j) && whyAttack(P, j, i) !== "zone")) out.push(i);
+  });
+  return out;
+}
+
 export const isComplete = (P, cells) => cells.filter(s => s === INVADER).length === P.n;
