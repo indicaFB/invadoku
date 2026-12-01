@@ -8,6 +8,7 @@ import { explode } from "./fx.js";
 import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
 import { newRun, recordWin, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
+import { factFor } from "./facts.js";
 import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker } from "./pro.js";
 
 const $ = id => document.getElementById(id);
@@ -433,14 +434,25 @@ function win() {
     $("next").onclick = () => {
       closeModal();
       // Après le niveau 10, sans achat : proposer Pro une fois, puis continuer.
-      if (level === FREE_LEVELS && !S.pro) showPro("milestone", () => startLevel(S.level));
-      else startLevel(S.level);
+      const go = () => level === FREE_LEVELS && !S.pro ? showPro("milestone", () => startLevel(S.level)) : startLevel(S.level);
+      const fact = factFor(level);
+      if (fact) showFact(fact, level + 1, go); else go();
     };
     $("winStats").onclick = () => showStats(show); // « Compris » ramène à cette fenêtre
   };
   const showWithFanfare = () => { play("win"); show(); };
   if (perfect && !reducedMotion()) setTimeout(showWithFanfare, explode($("fx"), invaders, () => play("boom")));
   else setTimeout(showWithFanfare, 150);
+}
+
+// « Bit d'histoire » : page intermédiaire tous les FACT_EVERY niveaux (voir facts.js).
+function showFact(fact, next, onDone) {
+  play("tick");
+  openModal(`<div class="fact"><p class="fact-tag">${t("fact.tag")}</p>
+      <p class="fact-year">${fact.y}</p>
+      <p class="fact-text">${fact[getLang()] || fact.fr}</p></div>
+    <button class="btn" id="factNext">${t("win.next", { n: next })}</button>`, { lock: true });
+  $("factNext").onclick = () => { closeModal(); onDone(); };
 }
 
 function lose() {

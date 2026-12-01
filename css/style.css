@@ -166,6 +166,10 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:2px;display:block}
 .reward{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:500;color:var(--muted)}
+.fact{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:4px 0}
+.sheet .fact-tag{font:700 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sheet .fact-year{font:400 34px/1 var(--font-pixel);color:var(--accent);text-shadow:3px 3px 0 var(--line)}
+.sheet .fact-text{font-size:16px;line-height:1.5}
 .big-inv{width:72px;height:72px;margin:0 auto;color:var(--accent);animation:dance .6s ease-in-out infinite alternate}
 .small{font-size:13px;color:var(--muted);text-align:center}
 /* Écran d'accueil */
