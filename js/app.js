@@ -502,8 +502,7 @@ const errColor = e => (e === 0 ? "#5FD068" : e <= 2 ? "#FFA53D" : "#FF5A6E");
 function errorChart(errors) {
   const bars = errors.map(e =>
     `<div class="bar"><span class="n">${e}</span><i style="height:${6 + Math.min(e, 6) * 8}px;background:${errColor(e)}"></i></div>`).join("");
-  const legend = [[0, "0"], [1, "1–2"], [3, "3+"]].map(([e, l]) => `<span><i style="background:${errColor(e)}"></i>${l}</span>`).join("");
-  return `<div class="bars" role="img" aria-label="${errors.join(", ")}">${bars}</div><div class="legend">${legend}</div>`;
+  return `<div class="bars" role="img" aria-label="${errors.join(", ")}">${bars}</div>`;
 }
 
 // onClose : où revenir après « Compris » (fenêtre de fin de grille) ; sinon on ferme.

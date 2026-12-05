@@ -163,9 +163,6 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .bar{flex:0 1 14px;min-width:6px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .bar i{display:block;width:100%;border-radius:2px 2px 0 0}
 .bar .n{font:500 10px/1 var(--font-body);color:var(--muted);font-variant-numeric:tabular-nums}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend i{width:10px;height:10px;border-radius:2px;display:block}
 .reward{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:500;color:var(--muted)}
 .fact{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:4px 0}
 .sheet .fact-tag{font:700 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
