@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { puzzleFor, bandFor, targetScore, BANDS, isBreather, singleCells, BREATHER_SINGLES, dailyPuzzle } from "../js/levels.js";
+import { puzzleFor, bandFor, targetScore, BANDS, isBreather, singleCells, BREATHER_SINGLES, dailyPuzzle, diffTier } from "../js/levels.js";
 
 test("les tranches couvrent tous les niveaux sans trou", () => {
   for (let i = 1; i < BANDS.length; i++) assert.equal(BANDS[i].from, BANDS[i - 1].to + 1);
@@ -47,4 +47,9 @@ test("grille du jour inchangée", () => {
   const p = dailyPuzzle("2026-11-29");
   assert.equal(p.score, 24);
   assert.equal(p.reg.join("").slice(0, 20), "11000031111133155233");
+});
+
+test("4 paliers de difficulté : vert, orange, rouge, noir (expert, score ≥ 55)", () => {
+  assert.deepEqual([0, 14, 15, 29, 30, 54, 55, 98].map(diffTier), [0, 0, 1, 1, 2, 2, 3, 3]);
+  assert.equal(diffTier(puzzleFor(136).score), 3);
 });

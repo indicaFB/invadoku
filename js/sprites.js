@@ -33,9 +33,12 @@ export const HEART_SVG = pixelSVG(HEART_PIXELS, { fill: "var(--danger)" });
 export const iconSVG = name => pixelSVG(ICONS[name]);
 
 // Jauge de difficulté : 3 barres pixel, `tier`+1 allumées, couleur selon le palier.
-export const DIFF_COLORS = ["#5FD068", "#FFA53D", "#FF5A6E"];
+export const DIFF_COLORS = ["#5FD068", "#FFA53D", "#FF5A6E", "#000000"];
 export function difficultySVG(tier) {
   const bars = [[0, 3], [3, 5], [6, 7]]; // [x, hauteur] dans une grille 8×7
+  // Palier noir (expert) : barres noires pleines sur une pastille claire, pour ressortir sur le fond sombre.
+  if (tier >= 3) return `<svg viewBox="-1.5 -1.5 11 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1.5" y="-1.5" width="11" height="10" rx="1.5" fill="var(--fg)" shape-rendering="auto"/>${
+    bars.map(([x, h]) => `<rect x="${x}" y="${7 - h}" width="2" height="${h}" fill="#000"/>`).join("")}</svg>`;
   const r = bars.map(([x, h], k) =>
     `<rect x="${x}" y="${7 - h}" width="2" height="${h}" fill="${k <= tier ? DIFF_COLORS[tier] : "var(--line)"}"/>`).join("");
   return `<svg viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;

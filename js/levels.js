@@ -58,11 +58,12 @@ export function puzzleFor(level) {
   return p;
 }
 
-// 3 paliers affichés : 0 facile (vert), 1 moyen (orange), 2 difficile (rouge, inclut « Expert »).
-export const diffTier = score => (score < 15 ? 0 : score < 30 ? 1 : 2);
+// 4 paliers affichés : 0 facile (vert), 1 moyen (orange), 2 difficile (rouge), 3 expert (noir, score ≥ 55).
+export const EXPERT_SCORE = 55;
+export const diffTier = score => (score < 15 ? 0 : score < 30 ? 1 : score < EXPERT_SCORE ? 2 : 3);
 
 export const diffLabel = score =>
-  score < 15 ? "Facile" : score < 30 ? "Moyen" : score < 55 ? "Difficile" : "Expert";
+  score < 15 ? "Facile" : score < 30 ? "Moyen" : score < EXPERT_SCORE ? "Difficile" : "Expert";
 
 // Grille du jour : la même pour tous les joueurs ce jour-là (graine tirée de la date), 7×7, difficulté moyenne.
 export const DAILY_SIZE = 7, DAILY_TARGET = 25;
