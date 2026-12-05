@@ -524,7 +524,7 @@ function showStats(onClose) {
       ${kpi(fmt(m.invadersFound, 0), t("stats.found"))}
       ${kpi(m.avgAttempts === null ? none : fmt(m.avgAttempts), t("stats.attempts"))}
       ${kpi(fmt(m.solved, 0), t("stats.solved"), m.perfectRate === null ? "" : t("stats.perfect", { v: pct(m.perfectRate) }))}
-      ${kpi(m.avgHints === null ? none : fmt(m.avgHints), t("stats.hints"), m.hintsLearning ? t("stats.hintsLearning", { v: m.hintsLearning }) : "", true)}
+      ${kpi(m.avgHints === null ? none : fmt(m.avgHints), t("stats.hints"), "", true)}
     </div>
     ${times}${chart}
     <button class="btn" id="ok">${t(onClose ? "stats.back" : "hint.ok")}</button>`, { lock: !!onClose });
