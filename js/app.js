@@ -399,10 +399,18 @@ $("bReset").onclick = () => {
 
 /* ---------- Fenêtres ---------- */
 const modal = $("modal");
+const sheet = $("sheet");
+// Chevron discret en bas tant qu'il reste du contenu (et le bouton final) à faire défiler.
+const updateMore = () => sheet.classList.toggle("more", sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 8);
+sheet.addEventListener("scroll", updateMore, { passive: true });
+addEventListener("resize", updateMore);
 function openModal(html, { lock = false } = {}) {
-  $("sheet").innerHTML = html;
+  sheet.innerHTML = html;
+  sheet.scrollTop = 0;
   modal.dataset.lock = lock ? "1" : "";
   modal.hidden = false;
+  updateMore();
+  requestAnimationFrame(updateMore); // après chargement des polices / mise en page
 }
 function closeModal() { modal.hidden = true; modal.dataset.lock = ""; }
 modal.addEventListener("click", e => { if (e.target === modal && !modal.dataset.lock) closeModal(); });
