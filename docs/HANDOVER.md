@@ -1,10 +1,12 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 30/11/2026, version **0.9.14**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 08/12/2026, version **0.9.22**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
 - **Mode de travail avec Fred** : pour ce qu'il doit faire lui-même (comptes, consoles, installations), **une seule étape à la fois**, numérotée (« Étape 2/5 »), en mots simples sans jargon, puis attendre qu'il confirme.
+- **Depuis la 0.9.14** (0.9.15 → 0.9.22) : Bit d'histoire tous les 4 niveaux ; plateau à ~95 % de la largeur ; stats allégées (plus de ligne mode Comprendre ni de légende du graphique) ; chevron en bas des fenêtres tant que le bouton final est hors champ ; 4e palier de difficulté noir « expert » (score ≥ 55) ; stats par difficulté à la place des temps par taille.
+- **Sur le Mac, `git fetch` avant de travailler** : les sessions cloud poussent sur `main`, le dossier local peut avoir plusieurs versions de retard (le 08/12 : local en 0.9.15, Vercel en 0.9.20).
 
 ## 1. Le jeu en bref
 
@@ -27,7 +29,7 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 | Vies | 3 par grille ; erreur = case rouge verrouillée. « Sans faute » = aucune erreur sur la grille, tous essais confondus → explosion de pixels |
 | Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case avec la raison de chaque case interdite) + secours. FR et EN. Case ciblée : contour blanc épais qui pulse |
 | Grille du jour | 7×7, graine = date, identique pour tous ; carte de partage sans spoiler (partage natif ou presse-papiers). Une fois faite, le bouton de l'accueil est grisé mais reste cliquable (il ouvre le résultat) |
-| Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, temps par taille, barres d'erreurs des 20 dernières grilles (`js/stats.js`) |
+| Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, tableau par difficulté (icône du palier, essais/grille, indices/grille tous modes confondus, nombre de grilles ; compté depuis la 0.9.21, indices depuis la 0.9.22), barres d'erreurs des 20 dernières grilles (`js/stats.js`). Le temps par taille n'est plus enregistré ni affiché (0.9.21) |
 | Langues | FR/EN, sélecteur sur l'écran d'accueil et dans les Réglages, langue du téléphone par défaut (`js/i18n.js`). « Comprendre » = « Learning » en anglais |
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |
@@ -106,7 +108,7 @@ Projet Android prêt dans `android/` (identifiant `app.invadoku`, minSdk 24, tar
 
 ```bash
 npm start          # serveur local http://localhost:8080 (+ adresse wifi pour le téléphone)
-npm test           # 46 tests (node --test) : générateur, difficulté, indices FR/EN, règles (Remplir), stats, Pro, sauvegarde, i18n, build des apps
+npm test           # 49 tests (node --test) : générateur, difficulté, indices FR/EN, règles (Remplir), stats, Pro, sauvegarde, i18n, build des apps
 npm run artifact   # dist/invadoku.html : le jeu en une page unique (aperçu claude.ai)
 npm run icons      # icônes PNG depuis le sprite
 npm run build:web  # www/ : version des stores (sans service worker ni god mode) + version recopiée dans ios/ et android/
