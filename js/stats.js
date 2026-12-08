@@ -15,7 +15,7 @@ export const emptyStats = () => ({
   attempts: 0,       // somme des essais des grilles réussies
   hints: 0,          // indices utilisés sur les grilles réussies
   hintsLearning: 0,  // dont en mode Learning
-  tiers: {},         // { "0": { count, attempts } } par palier de difficulté
+  tiers: {},         // { "0": { count, attempts, hints } } par palier de difficulté
   history: [],       // 20 dernières grilles : { level, n, errors, attempts, hints, ms }
   streak: { current: 0, best: 0, lastDay: null },
 });
@@ -46,8 +46,8 @@ export function recordWin(stats, { level, n, tier, run, perfect }, today = dayKe
   s.attempts += run.attempts;
   s.hints += run.hints;
   s.hintsLearning += run.hintsLearning;
-  const tk = String(tier), t = s.tiers[tk] || { count: 0, attempts: 0 };
-  t.count++; t.attempts += run.attempts;
+  const tk = String(tier), t = { count: 0, attempts: 0, hints: 0, ...s.tiers[tk] };
+  t.count++; t.attempts += run.attempts; t.hints += run.hints; // indices : mode Comprendre ou normal, indifféremment
   s.tiers[tk] = t;
   s.history = [...s.history, { level, n, errors: run.errors, attempts: run.attempts, hints: run.hints, ms: run.ms }].slice(-HISTORY);
 
@@ -72,7 +72,7 @@ export function summary(stats, today = dayKey()) {
     avgAttempts: avg(stats.attempts, stats.solved),
     avgHints: avg(stats.hints, stats.solved),
     hintsLearning: stats.hintsLearning,
-    tiers: Object.entries(stats.tiers).map(([k, t]) => ({ tier: +k, avg: t.attempts / t.count, count: t.count }))
+    tiers: Object.entries(stats.tiers).map(([k, t]) => ({ tier: +k, avg: t.attempts / t.count, avgHints: (t.hints || 0) / t.count, count: t.count }))
       .sort((a, b) => a.tier - b.tier),
     errors: stats.history.map(h => h.errors),
   };

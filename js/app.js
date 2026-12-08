@@ -522,8 +522,8 @@ function showStats(onClose) {
     `<div class="kpi${wide ? " wide" : ""}"><span class="v">${v}</span><span class="l">${l}</span>${sub ? `<span class="s">${sub}</span>` : ""}</div>`;
   const diffIcon = k => { const l = t("diff.label", { d: t(`diff.${k}`) }); return `<span class="tier" role="img" title="${l}" aria-label="${l}">${difficultySVG(k)}</span>`; };
   const tiers = m.tiers.length ? `<h3>${t("stats.byDiff")}</h3>
-    <table class="times"><tr><th>${t("stats.diff")}</th><th>${t("stats.avg")}</th><th>${t("stats.count")}</th></tr>
-    ${m.tiers.map(x => `<tr><td>${diffIcon(x.tier)}</td><td>${fmt(x.avg)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
+    <table class="times"><tr><th>${t("stats.diff")}</th><th>${t("stats.avg")}</th><th>${t("stats.avgHints")}</th><th>${t("stats.count")}</th></tr>
+    ${m.tiers.map(x => `<tr><td>${diffIcon(x.tier)}</td><td>${fmt(x.avg)}</td><td>${fmt(x.avgHints)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
   const chart = m.errors.length ? `<h3>${tn("stats.errors", m.errors.length)}</h3>${errorChart(m.errors)}<p class="small">${t("stats.errorsHint")}</p>` : "";
   openModal(`<h2>${t("stats.title")}</h2>
     ${m.solved ? "" : `<p class="small">${t("stats.empty")}</p>`}

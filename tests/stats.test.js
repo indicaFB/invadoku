@@ -41,7 +41,7 @@ test("moyennes : essais, indices, part sans faute, essais par difficulté", () =
   assert.equal(m.avgHints, 2 / 3);
   assert.equal(m.hintsLearning, 2);
   assert.equal(m.perfectRate, 2 / 3);
-  assert.deepEqual(m.tiers, [{ tier: 0, avg: 2, count: 2 }, { tier: 2, avg: 1, count: 1 }]);
+  assert.deepEqual(m.tiers, [{ tier: 0, avg: 2, avgHints: 1, count: 2 }, { tier: 2, avg: 1, avgHints: 0, count: 1 }]);
   assert.deepEqual(m.errors, [0, 4, 0]);
 });
 
