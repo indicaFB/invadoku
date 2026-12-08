@@ -4,7 +4,7 @@
 //   Série      : jours consécutifs (date locale) avec au moins une grille réussie. Record conservé.
 //   Essais     : 1 par grille, +1 à chaque « Plus de vies » ou « Recommencer » sur la même grille.
 //   Erreurs    : envahisseurs mal placés sur la grille, tous essais confondus.
-//   Temps      : temps de jeu actif (page visible, écran d'accueil fermé), par taille de grille.
+//   Difficulté : palier affiché de la grille (0 facile, 1 moyenne, 2 difficile) ; essais comptés par palier.
 //   Envahisseurs trouvés : posés par le joueur (ceux posés par un indice ne comptent pas).
 export const HISTORY = 20;
 
@@ -15,7 +15,7 @@ export const emptyStats = () => ({
   attempts: 0,       // somme des essais des grilles réussies
   hints: 0,          // indices utilisés sur les grilles réussies
   hintsLearning: 0,  // dont en mode Learning
-  time: {},          // { "5": { count, total, best } } en ms
+  tiers: {},         // { "0": { count, attempts } } par palier de difficulté
   history: [],       // 20 dernières grilles : { level, n, errors, attempts, hints, ms }
   streak: { current: 0, best: 0, lastDay: null },
 });
@@ -39,16 +39,16 @@ export function currentStreak(stats, today = dayKey()) {
 }
 
 // Enregistre une grille réussie. run = compteurs de la grille ; renvoie les stats mises à jour.
-export function recordWin(stats, { level, n, run, perfect }, today = dayKey()) {
+export function recordWin(stats, { level, n, tier, run, perfect }, today = dayKey()) {
   const s = structuredClone(stats);
   s.solved++;
   if (perfect) s.perfect++;
   s.attempts += run.attempts;
   s.hints += run.hints;
   s.hintsLearning += run.hintsLearning;
-  const tk = String(n), t = s.time[tk] || { count: 0, total: 0, best: null };
-  t.count++; t.total += run.ms; t.best = t.best === null ? run.ms : Math.min(t.best, run.ms);
-  s.time[tk] = t;
+  const tk = String(tier), t = s.tiers[tk] || { count: 0, attempts: 0 };
+  t.count++; t.attempts += run.attempts;
+  s.tiers[tk] = t;
   s.history = [...s.history, { level, n, errors: run.errors, attempts: run.attempts, hints: run.hints, ms: run.ms }].slice(-HISTORY);
 
   const st = s.streak;
@@ -72,8 +72,8 @@ export function summary(stats, today = dayKey()) {
     avgAttempts: avg(stats.attempts, stats.solved),
     avgHints: avg(stats.hints, stats.solved),
     hintsLearning: stats.hintsLearning,
-    times: Object.entries(stats.time).map(([n, t]) => ({ n: +n, avg: t.total / t.count, best: t.best, count: t.count }))
-      .sort((a, b) => a.n - b.n),
+    tiers: Object.entries(stats.tiers).map(([k, t]) => ({ tier: +k, avg: t.attempts / t.count, count: t.count }))
+      .sort((a, b) => a.tier - b.tier),
     errors: stats.history.map(h => h.errors),
   };
 }

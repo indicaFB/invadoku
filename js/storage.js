@@ -38,7 +38,7 @@ export function migrate(raw) {
   s.daily = { ...defaultState().daily, ...(raw.daily || {}) };
   s.mode = raw.mode === "daily" ? "daily" : "levels";
   const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
-  s.stats = { ...emptyStats(), ...st, streak: { ...emptyStats().streak, ...(st.streak || {}) }, time: { ...(st.time || {}) } };
+  s.stats = { ...emptyStats(), ...st, streak: { ...emptyStats().streak, ...(st.streak || {}) }, tiers: { ...(st.tiers || {}) } };
   s.level = Math.max(1, s.level | 0);
   s.maxLevel = Math.max(s.level, s.maxLevel | 0);
   s.bonus = { hint: Number.isFinite(raw.bonus?.hint) ? raw.bonus.hint : defaultState().bonus.hint };

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { emptyStats, newRun, recordWin, summary, currentStreak, formatTime, HISTORY } from "../js/stats.js";
 
-const win = (s, day, over = {}) => recordWin(s, { level: 1, n: 5, perfect: true, run: { ...newRun(), ms: 60000, ...over } }, day);
+const win = (s, day, over = {}) => recordWin(s, { level: 1, n: 5, tier: 0, perfect: true, run: { ...newRun(), ms: 60000, ...over } }, day);
 
 test("série : jours consécutifs, plusieurs grilles le même jour comptent pour un", () => {
   let s = emptyStats();
@@ -30,19 +30,18 @@ test("série affichée : 0 si rien réussi hier ni aujourd'hui", () => {
   assert.equal(currentStreak(s, "2026-11-03"), 0);
 });
 
-test("moyennes : essais, indices, part sans faute, temps par taille", () => {
+test("moyennes : essais, indices, part sans faute, essais par difficulté", () => {
   let s = emptyStats();
   s = win(s, "2026-11-01", { attempts: 1, hints: 0, ms: 30000 });
-  s = recordWin(s, { level: 2, n: 5, perfect: false, run: { ...newRun(), attempts: 3, hints: 2, hintsLearning: 2, errors: 4, ms: 90000 } }, "2026-11-01");
-  s = recordWin(s, { level: 6, n: 6, perfect: true, run: { ...newRun(), ms: 120000 } }, "2026-11-01");
+  s = recordWin(s, { level: 2, n: 5, tier: 0, perfect: false, run: { ...newRun(), attempts: 3, hints: 2, hintsLearning: 2, errors: 4, ms: 90000 } }, "2026-11-01");
+  s = recordWin(s, { level: 6, n: 6, tier: 2, perfect: true, run: { ...newRun(), ms: 120000 } }, "2026-11-01");
   const m = summary(s, "2026-11-01");
   assert.equal(m.solved, 3);
   assert.equal(m.avgAttempts, 5 / 3);
   assert.equal(m.avgHints, 2 / 3);
   assert.equal(m.hintsLearning, 2);
   assert.equal(m.perfectRate, 2 / 3);
-  assert.deepEqual(m.times[0], { n: 5, avg: 60000, best: 30000, count: 2 });
-  assert.equal(m.times[1].n, 6);
+  assert.deepEqual(m.tiers, [{ tier: 0, avg: 2, count: 2 }, { tier: 2, avg: 1, count: 1 }]);
   assert.deepEqual(m.errors, [0, 4, 0]);
 });
 
@@ -57,7 +56,7 @@ test("sans grille réussie : moyennes vides", () => {
   const m = summary(emptyStats());
   assert.equal(m.avgAttempts, null);
   assert.equal(m.streak, 0);
-  assert.deepEqual(m.times, []);
+  assert.deepEqual(m.tiers, []);
 });
 
 test("format du temps", () => {

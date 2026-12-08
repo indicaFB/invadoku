@@ -422,7 +422,7 @@ function win() {
   tickTime();
   if (isDaily()) return winDaily();
   const level = S.level, r = rewardFor(level), run = S.game.run, perfect = run.errors === 0; // aucune erreur, tous essais confondus
-  S.stats = recordWin(S.stats, { level, n: P.n, run, perfect });
+  S.stats = recordWin(S.stats, { level, n: P.n, tier: diffTier(P.score), run, perfect });
   const recap = t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(run.ms), tries: tn("tries", run.attempts) });
   const invaders = cellEls.filter(d => d.classList.contains("inv"));
   grid.classList.add("won");
@@ -520,9 +520,10 @@ function showStats(onClose) {
   const m = summary(S.stats), none = "–";
   const kpi = (v, l, sub = "", wide = false) =>
     `<div class="kpi${wide ? " wide" : ""}"><span class="v">${v}</span><span class="l">${l}</span>${sub ? `<span class="s">${sub}</span>` : ""}</div>`;
-  const times = m.times.length ? `<h3>${t("stats.times")}</h3>
-    <table class="times"><tr><th>${t("stats.size")}</th><th>${t("stats.avg")}</th><th>${t("stats.bestTime")}</th><th>${t("stats.count")}</th></tr>
-    ${m.times.map(x => `<tr><td>${x.n}×${x.n}</td><td>${formatTime(x.avg)}</td><td>${formatTime(x.best)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
+  const diffIcon = k => { const l = t("diff.label", { d: t(`diff.${k}`) }); return `<span class="tier" role="img" title="${l}" aria-label="${l}">${difficultySVG(k)}</span>`; };
+  const tiers = m.tiers.length ? `<h3>${t("stats.byDiff")}</h3>
+    <table class="times"><tr><th>${t("stats.diff")}</th><th>${t("stats.avg")}</th><th>${t("stats.count")}</th></tr>
+    ${m.tiers.map(x => `<tr><td>${diffIcon(x.tier)}</td><td>${fmt(x.avg)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
   const chart = m.errors.length ? `<h3>${tn("stats.errors", m.errors.length)}</h3>${errorChart(m.errors)}<p class="small">${t("stats.errorsHint")}</p>` : "";
   openModal(`<h2>${t("stats.title")}</h2>
     ${m.solved ? "" : `<p class="small">${t("stats.empty")}</p>`}
@@ -533,7 +534,7 @@ function showStats(onClose) {
       ${kpi(fmt(m.solved, 0), t("stats.solved"), m.perfectRate === null ? "" : t("stats.perfect", { v: pct(m.perfectRate) }))}
       ${kpi(m.avgHints === null ? none : fmt(m.avgHints), t("stats.hints"), "", true)}
     </div>
-    ${times}${chart}
+    ${tiers}${chart}
     <button class="btn" id="ok">${t(onClose ? "stats.back" : "hint.ok")}</button>`, { lock: !!onClose });
   $("ok").onclick = () => (onClose ? onClose() : closeModal());
 }
@@ -595,7 +596,7 @@ function leaveDaily() {
 
 function winDaily() {
   const run = S.game.run, perfect = run.errors === 0;
-  S.stats = recordWin(S.stats, { level: 0, n: P.n, run, perfect });
+  S.stats = recordWin(S.stats, { level: 0, n: P.n, tier: diffTier(P.score), run, perfect });
   S.daily.done = true;
   S.daily.result = { ms: run.ms, errors: run.errors, attempts: run.attempts };
   grid.classList.add("won");
