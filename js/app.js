@@ -7,7 +7,7 @@ import { loadState, saveState, defaultState } from "./storage.js";
 import { explode } from "./fx.js";
 import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
-import { newRun, recordWin, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
+import { newRun, recordWin, improved, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
 import { factFor } from "./facts.js";
 import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker } from "./pro.js";
 
@@ -418,10 +418,15 @@ modal.addEventListener("click", e => { if (e.target === modal && !modal.dataset.
 // +1 indice tous les 2 niveaux (le mode Learning n'en a pas besoin).
 export const rewardFor = level => ({ hint: level % 2 === 0 ? 1 : 0 });
 
+// Ligne du récap : moyennes du palier améliorées par cette grille (rien si aucune).
+const betterLine = keys => (keys?.length
+  ? `<p class="small better">▲ ${t("win.better", { list: keys.map(k => t(`better.${k}`)).join(" · ") })}</p>` : "");
+
 function win() {
   tickTime();
   if (isDaily()) return winDaily();
   const level = S.level, r = rewardFor(level), run = S.game.run, perfect = run.errors === 0; // aucune erreur, tous essais confondus
+  const better = improved(S.stats, { tier: diffTier(P.score), run });
   S.stats = recordWin(S.stats, { level, n: P.n, tier: diffTier(P.score), run, perfect });
   const recap = t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(run.ms), tries: tn("tries", run.attempts) });
   const invaders = cellEls.filter(d => d.classList.contains("inv"));
@@ -435,7 +440,7 @@ function win() {
   const show = () => {
     openModal(`<div class="big-inv">${INVADER_SVG}</div><h2>${t("win.title", { n: level })}</h2>
       ${perfect ? `<p class="small">${t("win.perfect")}</p>` : ""}
-      <p class="small">${recap}</p>
+      <p class="small">${recap}</p>${betterLine(better)}
       <div class="reward">${parts.map(p => `<span>${p}</span>`).join("")}</div>
       <button class="btn" id="next">${t("win.next", { n: level + 1 })}</button>
       <button class="btn ghost" id="winStats">${t("win.stats")}</button>`, { lock: true });
@@ -522,8 +527,8 @@ function showStats(onClose) {
     `<div class="kpi${wide ? " wide" : ""}"><span class="v">${v}</span><span class="l">${l}</span>${sub ? `<span class="s">${sub}</span>` : ""}</div>`;
   const diffIcon = k => { const l = t("diff.label", { d: t(`diff.${k}`) }); return `<span class="tier" role="img" title="${l}" aria-label="${l}">${difficultySVG(k)}</span>`; };
   const tiers = m.tiers.length ? `<h3>${t("stats.byDiff")}</h3>
-    <table class="times"><tr><th>${t("stats.diff")}</th><th>${t("stats.avg")}</th><th>${t("stats.avgHints")}</th><th>${t("stats.count")}</th></tr>
-    ${m.tiers.map(x => `<tr><td>${diffIcon(x.tier)}</td><td>${fmt(x.avg)}</td><td>${fmt(x.avgHints)}</td><td>${x.count}</td></tr>`).join("")}</table>` : "";
+    <table class="times"><tr><th>${t("stats.diff")}</th><th>${t("stats.count")}</th><th>${t("stats.avg")}</th><th>${t("stats.avgHints")}</th><th>${t("stats.time")}</th></tr>
+    ${m.tiers.map(x => `<tr><td>${diffIcon(x.tier)}</td><td>${x.count}</td><td>${fmt(x.avg)}</td><td>${fmt(x.avgHints)}</td><td>${x.avgMs === null ? none : formatTime(x.avgMs)}</td></tr>`).join("")}</table>` : "";
   const chart = m.errors.length ? `<h3>${tn("stats.errors", m.errors.length)}</h3>${errorChart(m.errors)}<p class="small">${t("stats.errorsHint")}</p>` : "";
   openModal(`<h2>${t("stats.title")}</h2>
     ${m.solved ? "" : `<p class="small">${t("stats.empty")}</p>`}
@@ -596,9 +601,10 @@ function leaveDaily() {
 
 function winDaily() {
   const run = S.game.run, perfect = run.errors === 0;
+  const better = improved(S.stats, { tier: diffTier(P.score), run });
   S.stats = recordWin(S.stats, { level: 0, n: P.n, tier: diffTier(P.score), run, perfect });
   S.daily.done = true;
-  S.daily.result = { ms: run.ms, errors: run.errors, attempts: run.attempts };
+  S.daily.result = { ms: run.ms, errors: run.errors, attempts: run.attempts, better };
   grid.classList.add("won");
   save();
   const show = () => { play("win"); showDailyResult(); };
@@ -616,7 +622,7 @@ function shareText() {
 function showDailyResult({ again = false } = {}) {
   const r = S.daily.result;
   openModal(`<div class="big-inv">${INVADER_SVG}</div><h2>${t("daily.win")}</h2>
-    <p class="small">${t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(r.ms), tries: tn("tries", r.attempts) })}</p>
+    <p class="small">${t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(r.ms), tries: tn("tries", r.attempts) })}</p>${betterLine(r.better)}
     ${again ? `<p class="small">${t("daily.done")}</p>` : ""}
     <button class="btn" id="dailyShare">${t("daily.share")}</button>
     <button class="btn ghost" id="dailyBack">${t("daily.back")}</button>

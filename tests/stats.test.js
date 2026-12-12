@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emptyStats, newRun, recordWin, summary, currentStreak, formatTime, HISTORY } from "../js/stats.js";
+import { emptyStats, newRun, recordWin, improved, summary, currentStreak, formatTime, HISTORY } from "../js/stats.js";
 
 const win = (s, day, over = {}) => recordWin(s, { level: 1, n: 5, tier: 0, perfect: true, run: { ...newRun(), ms: 60000, ...over } }, day);
 
@@ -41,7 +41,7 @@ test("moyennes : essais, indices, part sans faute, essais par difficulté", () =
   assert.equal(m.avgHints, 2 / 3);
   assert.equal(m.hintsLearning, 2);
   assert.equal(m.perfectRate, 2 / 3);
-  assert.deepEqual(m.tiers, [{ tier: 0, avg: 2, avgHints: 1, count: 2 }, { tier: 2, avg: 1, avgHints: 0, count: 1 }]);
+  assert.deepEqual(m.tiers, [{ tier: 0, avg: 2, avgHints: 1, avgMs: 60000, count: 2 }, { tier: 2, avg: 1, avgHints: 0, avgMs: 120000, count: 1 }]);
   assert.deepEqual(m.errors, [0, 4, 0]);
 });
 
@@ -62,4 +62,22 @@ test("sans grille réussie : moyennes vides", () => {
 test("format du temps", () => {
   assert.equal(formatTime(65000), "1:05");
   assert.equal(formatTime(0), "0:00");
+});
+
+test("moyennes améliorées : strictement mieux que la moyenne du palier avant la grille", () => {
+  const run = over => ({ ...newRun(), ms: 60000, ...over });
+  let s = emptyStats();
+  assert.deepEqual(improved(s, { tier: 0, run: run() }), []); // première grille du palier : rien à battre
+  s = recordWin(s, { level: 1, n: 5, tier: 0, perfect: false, run: run({ attempts: 2, hints: 1 }) }, "2026-11-01");
+  assert.deepEqual(improved(s, { tier: 0, run: run({ ms: 30000 }) }), ["attempts", "hints", "time"]);
+  assert.deepEqual(improved(s, { tier: 0, run: run({ attempts: 2, hints: 1 }) }), []); // égal : pas d'amélioration
+  assert.deepEqual(improved(s, { tier: 1, run: run() }), []); // autre palier
+});
+
+test("temps par palier : grilles d'avant la 0.9.23 sans temps", () => {
+  let s = { ...emptyStats(), tiers: { 0: { count: 3, attempts: 3, hints: 0 } } };
+  assert.equal(summary(s).tiers[0].avgMs, null);
+  assert.deepEqual(improved(s, { tier: 0, run: { ...newRun(), ms: 1000 } }), []);
+  s = recordWin(s, { level: 1, n: 5, tier: 0, perfect: true, run: { ...newRun(), ms: 40000 } }, "2026-11-01");
+  assert.equal(summary(s).tiers[0].avgMs, 40000);
 });

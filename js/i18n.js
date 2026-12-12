@@ -58,10 +58,11 @@ const STRINGS = {
     "stats.streak": "Série", "stats.best": "Record : {v}", "stats.found": "Envahisseurs trouvés",
     "stats.attempts": "Essais par grille", "stats.solved": "Grilles réussies", "stats.perfect": "Sans faute : {v}",
     "stats.hints": "Indices par grille",
-    "stats.byDiff": "Essais par difficulté", "stats.diff": "Difficulté", "stats.avg": "Essais / grille", "stats.avgHints": "Indices / grille", "stats.count": "Grilles",
+    "stats.byDiff": "Par difficulté", "stats.diff": "Difficulté", "stats.avg": "Essais", "stats.avgHints": "Indices", "stats.time": "Temps", "stats.count": "Grilles",
     "stats.errors.one": "Erreurs / dernière grille", "stats.errors.other": "Erreurs / {n} grilles", "stats.errorsHint": "1 barre = 1 grille.",
     "days.one": "{n} jour", "days.other": "{n} jours", "tries.one": "{n} essai", "tries.other": "{n} essais",
     "win.summary": "Série : {streak} · {time} · {tries}",
+    "win.better": "Moyenne améliorée : {list}", "better.attempts": "essais", "better.hints": "indices", "better.time": "temps",
   },
   en: {
     "app.description": "Pixel-art logic puzzle: one invader per row, column and zone.",
@@ -117,10 +118,11 @@ const STRINGS = {
     "stats.streak": "Streak", "stats.best": "Best: {v}", "stats.found": "Invaders found",
     "stats.attempts": "Attempts per grid", "stats.solved": "Grids completed", "stats.perfect": "Flawless: {v}",
     "stats.hints": "Hints per grid",
-    "stats.byDiff": "Attempts by difficulty", "stats.diff": "Difficulty", "stats.avg": "Attempts / grid", "stats.avgHints": "Hints / grid", "stats.count": "Grids",
+    "stats.byDiff": "By difficulty", "stats.diff": "Difficulty", "stats.avg": "Attempts", "stats.avgHints": "Hints", "stats.time": "Time", "stats.count": "Grids",
     "stats.errors.one": "Mistakes / last grid", "stats.errors.other": "Mistakes / {n} grids", "stats.errorsHint": "1 bar = 1 grid.",
     "days.one": "{n} day", "days.other": "{n} days", "tries.one": "{n} attempt", "tries.other": "{n} attempts",
     "win.summary": "Streak: {streak} · {time} · {tries}",
+    "win.better": "Average improved: {list}", "better.attempts": "attempts", "better.hints": "hints", "better.time": "time",
   },
 };
 

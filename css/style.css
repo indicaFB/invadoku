@@ -177,6 +177,7 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .sheet .fact-text{font-size:16px;line-height:1.5}
 .big-inv{width:72px;height:72px;margin:0 auto;color:var(--accent);animation:dance .6s ease-in-out infinite alternate}
 .small{font-size:13px;color:var(--muted);text-align:center}
+.small.better{color:#5FD068}
 /* Écran d'accueil */
 .splash{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
   padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
