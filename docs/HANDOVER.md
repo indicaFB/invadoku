@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 12/12/2026, version **0.9.23**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 12/12/2026, version **0.9.24**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
@@ -29,7 +29,7 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 | Vies | 3 par grille ; erreur = case rouge verrouillée. « Sans faute » = aucune erreur sur la grille, tous essais confondus → explosion de pixels |
 | Indices | `js/hints.js` : 5 techniques expliquées (case unique, ce qu'interdit un envahisseur, zone/ligne réservée, k pour k, test d'une case avec la raison de chaque case interdite) + secours. FR et EN. Case ciblée : contour blanc épais qui pulse |
 | Grille du jour | 7×7, graine = date, identique pour tous ; carte de partage sans spoiler (partage natif ou presse-papiers). Une fois faite, le bouton de l'accueil est grisé mais reste cliquable (il ouvre le résultat) |
-| Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, tableau par difficulté (icône du palier, puis grilles, essais, indices tous modes confondus, temps moyen ; compté depuis la 0.9.21, indices depuis la 0.9.22, temps depuis la 0.9.23 : « – » tant qu'aucune grille chronométrée dans le palier). Récap de fin de grille : ligne verte « ▲ Moyenne améliorée : essais · indices · temps » quand la grille fait strictement mieux que la moyenne de son palier (`improved()`), barres d'erreurs des 20 dernières grilles (`js/stats.js`). Le temps par taille n'est plus enregistré ni affiché (0.9.21) |
+| Stats | Série de jours, envahisseurs trouvés, essais/grille, % sans faute, indices/grille, tableau par difficulté (icône du palier, puis grilles, essais, indices tous modes confondus, « Temps moy. » ; compté depuis la 0.9.21, indices depuis la 0.9.22, temps depuis la 0.9.23 : « – » tant qu'aucune grille chronométrée dans le palier). Récap de fin de grille : ligne verte « ▲ Moyenne améliorée : essais · indices · temps » quand la grille fait strictement mieux que la moyenne de son palier (`improved()`), barres d'erreurs des 20 dernières grilles (`js/stats.js`). Le temps par taille n'est plus enregistré ni affiché (0.9.21) |
 | Langues | FR/EN, sélecteur sur l'écran d'accueil et dans les Réglages, langue du téléphone par défaut (`js/i18n.js`). « Comprendre » = « Learning » en anglais |
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |

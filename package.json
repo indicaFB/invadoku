@@ -1,6 +1,6 @@
 {
   "name": "invadoku",
-  "version": "0.9.23",
+  "version": "0.9.24",
   "private": true,
   "description": "Puzzle logique en pixel art : un envahisseur par ligne, colonne et zone.",
   "type": "module",
