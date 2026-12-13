@@ -223,4 +223,19 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .grid.reveal .cell svg{animation:svgIn .42s steps(4) both;animation-delay:calc(var(--d,0ms) + .25s)}
 @keyframes cellIn{0%{transform:scale(0);opacity:0;background:var(--line)}35%{transform:scale(.55);opacity:1;background:var(--line)}70%{transform:scale(1.12);background:#FFFFFF}100%{transform:scale(1);opacity:1;background:var(--rc)}}
 @keyframes svgIn{from{opacity:0}to{opacity:1}}
+/* Petite animation des personnages, en boucle longue : clin d'yeux du fantôme (7 s), pas de danse de l'envahisseur (9 s).
+   Pixels marqués dans CHAR_ANIM (sprites.js). --pd décale les boucles pour que tous ne bougent pas ensemble. */
+.px-a,.px-b,.px-s{opacity:0}
+.px-a{animation:lidA 7s step-end infinite var(--pd,0s)}
+.px-b{animation:lidB 7s step-end infinite var(--pd,0s)}
+.px-s{animation:stepIn 9s step-end infinite var(--pd,0s)}
+.px-t{animation:stepOut 9s step-end infinite var(--pd,0s)}
+@keyframes lidA{0%{opacity:0}93%{opacity:1}96%{opacity:0}}
+@keyframes lidB{0%{opacity:0}94%{opacity:1}95.5%{opacity:0}}
+@keyframes stepIn{0%{opacity:0}90%{opacity:1}92.5%{opacity:0}95%{opacity:1}97.5%{opacity:0}}
+@keyframes stepOut{0%{opacity:1}90%{opacity:0}92.5%{opacity:1}95%{opacity:0}97.5%{opacity:1}}
+svg:nth-child(2n),.cell:nth-child(2n){--pd:-1.7s}
+svg:nth-child(3n),.cell:nth-child(3n){--pd:-3.9s}
+svg:nth-child(5n),.cell:nth-child(5n){--pd:-5.3s}
+.cell:nth-child(7n){--pd:-2.8s}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
