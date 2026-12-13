@@ -216,6 +216,8 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .lang-toggle{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
 .lang-toggle button{font:400 11px/1 var(--font-pixel);padding:10px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .lang-toggle button[aria-checked="true"]{background:var(--accent);color:var(--on-accent)}
+.char-toggle button{padding:6px 12px;display:grid;place-items:center}
+.char-toggle svg{width:22px;height:22px;display:block}
 /* Construction de la grille */
 .grid.reveal .cell{animation:cellIn .42s steps(6) both;animation-delay:var(--d,0ms)}
 .grid.reveal .cell svg{animation:svgIn .42s steps(4) both;animation-delay:calc(var(--d,0ms) + .25s)}

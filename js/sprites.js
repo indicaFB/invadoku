@@ -1,5 +1,7 @@
 // Sprites pixel art, dessinés en SVG (un <rect> par pixel).
 export const INVADER_PIXELS = ["...XXX...", ".XXXXXXX.", "XXXXXXXXX", "XX.XXX.XX", "XXXXXXXXX", "..X.X.X..", ".X.X.X.X.", "X.X...X.X"];
+// Fantôme à traîne (dessin original), second personnage au choix dans Réglages.
+const GHOST_PIXELS = ["..XXXX...", ".XXXXXX..", "XX.XX.XX.", "XX.XX.XX.", "XXXXXXXX.", "XXX..XXX.", ".XXXXXXXX", "..XXXXXXX", "....XXXX."];
 const CROSS_PIXELS = ["XX.....XX", "XXX...XXX", ".XXX.XXX.", "..XXXXX..", "...XXX...", "..XXXXX..", ".XXX.XXX.", "XXX...XXX", "XX.....XX"];
 const HEART_PIXELS = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
 const ICONS = {
@@ -27,7 +29,10 @@ function pixelSVG(rows, { cls = "", fill = "currentColor" } = {}) {
   return `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 ${m} ${m}" fill="${fill}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 
-export const INVADER_SVG = pixelSVG(INVADER_PIXELS);
+// Personnages jouables : même règle, seul le dessin change.
+export const CHARS = ["invader", "ghost"];
+const CHAR_SVG = { invader: pixelSVG(INVADER_PIXELS), ghost: pixelSVG(GHOST_PIXELS) };
+export const charSVG = name => CHAR_SVG[name] || CHAR_SVG.invader;
 export const CROSS_SVG = pixelSVG(CROSS_PIXELS, { cls: "x" });
 export const HEART_SVG = pixelSVG(HEART_PIXELS, { fill: "var(--danger)" });
 export const iconSVG = name => pixelSVG(ICONS[name]);

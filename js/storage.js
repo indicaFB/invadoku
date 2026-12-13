@@ -14,6 +14,7 @@ export const defaultState = () => ({
   lang: null,      // "fr" | "en" ; null = langue du navigateur
   stats: emptyStats(),
   sound: true,
+  char: "invader",      // personnage affiché : "invader" | "ghost"
   pro: false,           // achat unique effectué
   learningUsed: 0,      // utilisations gratuites du mode Comprendre (5 max sans Pro)
   mode: "levels",       // "levels" | "daily"
@@ -33,6 +34,7 @@ export function migrate(raw) {
   s.learning = raw.learning === true;
   s.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : null;
   s.sound = raw.sound !== false;
+  s.char = raw.char === "ghost" ? "ghost" : "invader";
   s.pro = raw.pro === true;
   s.learningUsed = Math.max(0, raw.learningUsed | 0);
   s.daily = { ...defaultState().daily, ...(raw.daily || {}) };

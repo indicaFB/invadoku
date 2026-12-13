@@ -2,7 +2,7 @@
 import { puzzleFor, dailyPuzzle, diffTier } from "./levels.js";
 import { EMPTY, CROSS, LOCKED, INVADER, isSolution, isComplete, rowOf, colOf, attacks, blockedCells } from "./rules.js";
 import { findHint } from "./hints.js";
-import { INVADER_SVG, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG, iconSVG } from "./sprites.js";
+import { charSVG, CHARS, CROSS_SVG, HEART_SVG, hydrateIcons, difficultySVG, iconSVG } from "./sprites.js";
 import { loadState, saveState, defaultState } from "./storage.js";
 import { explode } from "./fx.js";
 import { play, setSoundEnabled } from "./sound.js";
@@ -90,7 +90,7 @@ function build() {
     grid.appendChild(d);
     return d;
   });
-  $("counter").innerHTML = INVADER_SVG.repeat(n);
+  $("counter").innerHTML = charSVG(S.char).repeat(n);
   $("diff").innerHTML = difficultySVG(diffTier(P.score));
   renderHeader();
 }
@@ -110,7 +110,7 @@ function renderCell(i) {
   const s = S.game.cells[i], d = cellEls[i];
   const err = S.game.err.includes(i);
   d.className = "cell" + (s === INVADER ? " inv" : "") + (s === LOCKED ? " auto" : "") + (err ? " err" : "");
-  d.innerHTML = s === INVADER ? INVADER_SVG : s === CROSS || s === LOCKED ? CROSS_SVG : "";
+  d.innerHTML = s === INVADER ? charSVG(S.char) : s === CROSS || s === LOCKED ? CROSS_SVG : "";
   d.setAttribute("aria-label", t("cell", { r: rowOf(P, i) + 1, c: colOf(P, i) + 1 }) +
     (s === INVADER ? t("cell.invader") : s ? t("cell.cross") : ""));
 }
@@ -438,7 +438,7 @@ function win() {
   save();
   const parts = !S.learning && r.hint ? [t("win.reward")] : [];
   const show = () => {
-    openModal(`<div class="big-inv">${INVADER_SVG}</div><h2>${t("win.title", { n: level })}</h2>
+    openModal(`<div class="big-inv">${charSVG(S.char)}</div><h2>${t("win.title", { n: level })}</h2>
       ${perfect ? `<p class="small">${t("win.perfect")}</p>` : ""}
       <p class="small">${recap}</p>${betterLine(better)}
       <div class="reward">${parts.map(p => `<span>${p}</span>`).join("")}</div>
@@ -621,7 +621,7 @@ function shareText() {
 
 function showDailyResult({ again = false } = {}) {
   const r = S.daily.result;
-  openModal(`<div class="big-inv">${INVADER_SVG}</div><h2>${t("daily.win")}</h2>
+  openModal(`<div class="big-inv">${charSVG(S.char)}</div><h2>${t("daily.win")}</h2>
     <p class="small">${t("win.summary", { streak: tn("days", currentStreak(S.stats)), time: formatTime(r.ms), tries: tn("tries", r.attempts) })}</p>${betterLine(r.better)}
     ${again ? `<p class="small">${t("daily.done")}</p>` : ""}
     <button class="btn" id="dailyShare">${t("daily.share")}</button>
@@ -654,6 +654,9 @@ function openSettings() {
       <span class="row tight"><input type="number" id="optLvl" min="1" max="${S.maxLevel}" value="${S.level}"><button class="btn" id="go">${t("settings.go")}</button></span></div>
     <div class="row"><span>${t("settings.lang")}</span>
       <div class="lang-toggle inline" role="radiogroup" aria-label="${t("settings.lang")}">${langBtn("fr")}${langBtn("en")}</div></div>
+    <div class="row"><span>${t("settings.char")}</span>
+      <div class="lang-toggle inline char-toggle" role="radiogroup" aria-label="${t("settings.char")}">${CHARS.map(c =>
+        `<button role="radio" data-char="${c}" aria-checked="${c === S.char}" aria-label="${t("settings.char." + c)}">${charSVG(c)}</button>`).join("")}</div></div>
     <div class="row"><span>Invadoku Pro</span>
       ${S.pro ? `<span class="pill on">${t("settings.proOn")}</span>` : `<button class="btn" id="proOpen">${t("settings.proUnlock")}</button>`}</div>
     ${DEV_UNLOCK && S.pro ? `<button class="btn ghost" id="proReset">${t("settings.proReset")}</button>` : ""}
@@ -668,8 +671,16 @@ function openSettings() {
     if (isDaily()) { if (v !== S.level) S.levelGame = null; startLevel(v); }
     else if (v !== S.level) { S.game = null; startLevel(v); }
   };
-  $("sheet").querySelectorAll(".lang-toggle button").forEach(b => {
+  $("sheet").querySelectorAll("[data-lang]").forEach(b => {
     b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); openSettings(); };
+  });
+  // Personnage : redessine le compteur, la grille et l'accueil, la partie en cours continue.
+  $("sheet").querySelectorAll("[data-char]").forEach(b => {
+    b.onclick = () => {
+      S.char = b.dataset.char; save();
+      $("counter").innerHTML = charSVG(S.char).repeat(P.n);
+      render(); renderSplashChars(); openSettings();
+    };
   });
   if ($("proOpen")) $("proOpen").onclick = () => showPro("menu", openSettings);
   // Test seulement (DEV_UNLOCK) : remet l'achat Pro à zéro pour revoir le parcours d'achat.
@@ -677,18 +688,22 @@ function openSettings() {
   $("reset").onclick = () => { $("confirm").hidden = false; };
   $("no").onclick = () => { $("confirm").hidden = true; };
   // L'achat Pro est conservé : il appartient au joueur, pas à la progression.
-  $("yes").onclick = () => { const { lang, pro, sound } = S; S = defaultState(); Object.assign(S, { lang, pro, sound }); save(); closeModal(); startLevel(1); };
+  $("yes").onclick = () => { const { lang, pro, sound, char } = S; S = defaultState(); Object.assign(S, { lang, pro, sound, char }); save(); closeModal(); startLevel(1); };
 }
 
 /* ---------- Écran d'accueil ---------- */
+// Défilé et mini-grille 4×4 résolue (4 zones, 4 personnages), redessinés quand le personnage change.
+function renderSplashChars() {
+  const svg = charSVG(S.char);
+  $("fleet").innerHTML = svg.repeat(5);
+  const zones = [0, 0, 1, 1, 0, 0, 1, 1, 3, 2, 2, 1, 3, 2, 2, 2], inv = [1, 7, 8, 14];
+  $("splashGrid").innerHTML = zones.map((g, i) =>
+    `<i style="--rc:var(--r${g + 1});animation-delay:${(i % 5) * 0.3}s">${inv.includes(i) ? svg : ""}</i>`).join("");
+}
 function setupSplash(firstVisit) {
   document.querySelector(".logo").innerHTML =
     [..."INVADOKU"].map((ch, k) => `<span style="animation-delay:${k * 90}ms">${ch}</span>`).join("");
-  $("fleet").innerHTML = INVADER_SVG.repeat(5);
-  // mini-grille 4×4 résolue : 4 zones, 4 envahisseurs
-  const zones = [0, 0, 1, 1, 0, 0, 1, 1, 3, 2, 2, 1, 3, 2, 2, 2], inv = [1, 7, 8, 14];
-  $("splashGrid").innerHTML = zones.map((g, i) =>
-    `<i style="--rc:var(--r${g + 1});animation-delay:${(i % 5) * 0.3}s">${inv.includes(i) ? INVADER_SVG : ""}</i>`).join("");
+  renderSplashChars();
   $("splashVersion").textContent = `v${document.documentElement.dataset.version || ""}`;
   renderPlayLabel();
   if (DEV_UNLOCK) {
@@ -731,7 +746,7 @@ function renderPlayLabel() {
 function applyLang() {
   setLang(S.lang || detectLang());
   translatePage();
-  document.querySelectorAll(".lang-toggle button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lang === getLang())));
+  document.querySelectorAll(".lang-toggle [data-lang]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lang === getLang())));
   document.querySelector('meta[name="description"]')?.setAttribute("content", t("app.description"));
   pendingHint = null; // un indice déjà calculé est dans l'ancienne langue
   if (P) { renderHeader(); render(); }
