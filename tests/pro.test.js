@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, FREE_LEARNING, godTracker, GOD_SEQUENCE } from "../js/pro.js";
+import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, FREE_LEARNING, godTracker, GOD_SEQUENCE, applyTestDefault } from "../js/pro.js";
 import { dailyPuzzle, DAILY_SIZE } from "../js/levels.js";
 import { solve } from "../js/generator.js";
 
@@ -47,4 +47,16 @@ test("god mode : la séquence complète en moins de 4 s, rien sinon", () => {
   assert.equal([1, 7, 3, 8, 14].map((c, k) => wrong(c, k * 100)).at(-1), false, "case hors séquence");
   const retry = godTracker();
   assert.equal([1, 7, 1, 7, 8, 14].map((c, k) => retry(c, k * 100)).at(-1), true, "on peut reprendre au début");
+});
+
+test("version de test : Pro activé d'office une seule fois, jamais dans les apps des stores", () => {
+  const s = st();
+  assert.equal(applyTestDefault(s, true), true);
+  assert.equal(s.pro, true);
+  s.pro = false; // coupé par le god mode ou « Réinitialiser les achats »
+  assert.equal(applyTestDefault(s, true), false);
+  assert.equal(s.pro, false);
+  const shop = st();
+  assert.equal(applyTestDefault(shop, false), false);
+  assert.equal(shop.pro, false);
 });

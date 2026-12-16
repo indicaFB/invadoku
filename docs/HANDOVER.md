@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 13/12/2026, version **0.9.26**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 13/12/2026, version **0.9.27**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
@@ -8,6 +8,7 @@
 - **Depuis la 0.9.14** (0.9.15 → 0.9.22) : Bit d'histoire tous les 4 niveaux ; plateau à ~95 % de la largeur ; stats allégées (plus de ligne mode Comprendre ni de légende du graphique) ; chevron en bas des fenêtres tant que le bouton final est hors champ ; 4e palier de difficulté noir « expert » (score ≥ 55) ; stats par difficulté à la place des temps par taille.
 - **0.9.25** : second personnage au choix dans Réglages › Personnage (envahisseur ou fantôme à traîne, dessin original, `GHOST_PIXELS` dans `js/sprites.js`, choix gardé dans `S.char`). Décor et textes inchangés : les règles disent toujours « envahisseur ».
 - **0.9.26** : petite animation en boucle longue sur les deux personnages (clin d'yeux du fantôme toutes les 7 s, pas de danse de l'envahisseur toutes les 9 s) : pixels marqués dans `CHAR_ANIM` (`js/sprites.js`), keyframes `lidA/lidB/stepIn/stepOut` dans `style.css`, décalage `--pd` pour désynchroniser les sprites. Coupée par `prefers-reduced-motion`.
+- **0.9.27** : sur la version web de test (`DEV_UNLOCK`), Pro est activé d'office une fois par appareil (`applyTestDefault` dans `js/pro.js`, drapeau `S.proDefault`), car les testeurs ne trouvaient pas le god mode. Le god mode reste et permet de repasser en gratuit pour tester le parcours d'achat. Sans effet dans les apps des stores.
 - **Sur le Mac, `git fetch` avant de travailler** : les sessions cloud poussent sur `main`, le dossier local peut avoir plusieurs versions de retard (le 08/12 : local en 0.9.15, Vercel en 0.9.20).
 
 ## 1. Le jeu en bref

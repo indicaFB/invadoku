@@ -9,13 +9,14 @@ import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
 import { newRun, recordWin, improved, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
 import { factFor } from "./facts.js";
-import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker } from "./pro.js";
+import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker, applyTestDefault } from "./pro.js";
 
 const $ = id => document.getElementById(id);
 const grid = $("grid");
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let S = loadState();
+if (applyTestDefault(S)) saveState(S);
 let P = null;          // grille courante { n, reg, sol, score, level }
 let cellEls = [];
 const save = () => { tickTime(); saveState(S); checkFollow(); };
@@ -688,7 +689,7 @@ function openSettings() {
   $("reset").onclick = () => { $("confirm").hidden = false; };
   $("no").onclick = () => { $("confirm").hidden = true; };
   // L'achat Pro est conservé : il appartient au joueur, pas à la progression.
-  $("yes").onclick = () => { const { lang, pro, sound, char } = S; S = defaultState(); Object.assign(S, { lang, pro, sound, char }); save(); closeModal(); startLevel(1); };
+  $("yes").onclick = () => { const { lang, pro, proDefault, sound, char } = S; S = defaultState(); Object.assign(S, { lang, pro, proDefault, sound, char }); save(); closeModal(); startLevel(1); };
 }
 
 /* ---------- Écran d'accueil ---------- */

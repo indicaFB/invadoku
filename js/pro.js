@@ -24,6 +24,15 @@ export function godTracker() {
     return false;
   };
 }
+
+// Version de test (DEV_UNLOCK) : Pro est activé d'office, une seule fois par appareil, pour que les
+// testeurs aient tout sans connaître le god mode. Le god mode et « Réinitialiser les achats » le coupent
+// ensuite durablement. Renvoie true si l'état a changé. Sans effet dans les apps des stores.
+export function applyTestDefault(s, dev = DEV_UNLOCK) {
+  if (!dev || s.proDefault) return false;
+  s.pro = true; s.proDefault = true;
+  return true;
+}
 export const FREE_LEARNING = 5;
 
 // Niveau de référence pour les droits : le niveau joué, ou le niveau atteint pendant la grille du jour.
