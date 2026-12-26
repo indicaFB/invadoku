@@ -205,11 +205,15 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash-version{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;font:400 9px/1 var(--font-pixel);color:var(--muted);opacity:.7}
 .splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
-/* Installer et Partager côte à côte ; Partager prend toute la largeur quand Installer est masqué. */
-.splash-row{display:flex;gap:10px}
-.splash-row .btn.ghost{flex:1 1 0;min-width:0;font-size:10px;padding:14px 8px}
-#playDaily,#share,#install:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}
-#playDaily svg,#share svg,#install svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
+/* Partager : icône seule, centrée en bas de l'écran. */
+.splash-share{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:48px;height:48px;padding:0;border:0;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.splash-share svg{width:28px;height:28px;shape-rendering:crispEdges}
+/* Petits écrans : contenu resserré pour laisser la place à l'icône. */
+@media (max-height:640px){.splash{gap:20px}}
+/* Téléphone en paysage : l'icône passe à gauche pour ne pas recouvrir les boutons. */
+@media (max-height:480px){.splash-share{left:max(16px,env(safe-area-inset-left,0px));transform:none}}
+#playDaily,#install:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}
+#playDaily svg,#install svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
 .bonus .badge svg{width:12px;height:12px;vertical-align:-1px}
 .bonus.locked .tile svg{opacity:.5}
 .pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}

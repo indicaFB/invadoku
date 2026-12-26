@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 26/12/2026, version **0.9.30**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 26/12/2026, version **0.9.31**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
@@ -12,6 +12,7 @@
 - **0.9.28** : fenêtre de victoire, sprite coupé en haut. La marge basse négative de `.sheet::after` (chevron « suite en bas ») raccourcissait la fenêtre de 24 px : elle devenait défilable et son défilement rognait le sprite. Marge remise à 0, `.big-inv` en `flex:none`.
 - **0.9.29** : bouton « Installer » sur l'écran d'accueil (version web seulement : masqué dans les apps des stores et quand le jeu est déjà installé). Il ouvre une fenêtre avec les étapes iPhone/iPad (Safari › Partager › Sur l'écran d'accueil) et Android (Chrome › ⋮ › Installer l'application), la plateforme de l'appareil en premier. Sur Chrome Android, un bouton « Installer maintenant » lance l'installation directe (`beforeinstallprompt`). `.modal` passe en `z-index:35` pour s'afficher au-dessus de l'accueil.
 - **0.9.30** : bouton « Partager » sur l'écran d'accueil (web et apps), à côté d'Installer : partage natif avec texte et lien (`SITE_URL` dans `js/app.js`, à changer si le jeu change d'adresse), sinon copie du lien. Fonction `share()` commune avec la grille du jour ; fermer la fenêtre de partage ne copie plus rien. `.toast` passe en `z-index:40` pour s'afficher au-dessus de l'accueil.
+- **0.9.31** : « Partager » devient une icône pixel seule, centrée en bas de l'accueil (`.splash-share`) ; Installer reprend toute la largeur. Contenu de l'accueil resserré sous 640 px de haut.
 - **Sur le Mac, `git fetch` avant de travailler** : les sessions cloud poussent sur `main`, le dossier local peut avoir plusieurs versions de retard (le 08/12 : local en 0.9.15, Vercel en 0.9.20).
 
 ## 1. Le jeu en bref
@@ -39,7 +40,7 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 | Langues | FR/EN, sélecteur sur l'écran d'accueil et dans les Réglages, langue du téléphone par défaut (`js/i18n.js`). « Comprendre » = « Learning » en anglais |
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |
-| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer, Grille du jour (icône soleil), Installer (web seulement) et Partager, numéro de version en bas à droite |
+| Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer, Grille du jour (icône soleil) et Installer (web seulement), icône Partager en bas au centre, numéro de version en bas à droite |
 | Réglages | Aller au niveau (bouton Valider à droite du champ), langue FR/EN, Invadoku Pro (Débloquer / Activé), « Réinitialiser les achats (test) » si `DEV_UNLOCK`, contact développeur (mailto, objet avec la version), réinitialiser la progression, version |
 
 ## 3. Modèle économique (codé, achat simulé)
