@@ -205,9 +205,9 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash-version{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;font:400 9px/1 var(--font-pixel);color:var(--muted);opacity:.7}
 .splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
-/* Partager : icône seule, centrée en bas de l'écran. */
-.splash-share{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:48px;height:48px;padding:0;border:0;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}
-.splash-share svg{width:28px;height:28px;shape-rendering:crispEdges}
+/* Partager : icône et texte, sans cadre, centrés en bas de l'écran. */
+.splash-share{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);height:48px;padding:0 10px;border:0;background:none;color:var(--fg);font:400 10px/1 var(--font-pixel);white-space:nowrap;display:flex;align-items:center;gap:8px;cursor:pointer}
+.splash-share svg{width:22px;height:22px;flex:none;color:var(--accent);shape-rendering:crispEdges}
 /* Petits écrans : contenu resserré pour laisser la place à l'icône. */
 @media (max-height:640px){.splash{gap:20px}}
 /* Téléphone en paysage : l'icône passe à gauche pour ne pas recouvrir les boutons. */
