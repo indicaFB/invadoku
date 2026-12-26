@@ -129,7 +129,7 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .toast{position:fixed;z-index:25;left:50%;bottom:calc(132px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--bg);
   padding:10px 16px;border-radius:10px;font-weight:500;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;z-index:35}
 .sheet{background:var(--panel);color:var(--fg);border-radius:18px;padding:24px 20px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
 /* Indice « suite en bas » : dégradé + chevron collés au bas de la fenêtre, visibles tant que le bouton final est hors champ. */
 .sheet::after{content:"";position:sticky;bottom:-24px;flex:none;height:44px;margin:-58px -20px 0;pointer-events:none;opacity:0;transition:opacity .2s;
@@ -138,7 +138,7 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 @keyframes nudge{50%{background-position:center bottom 4px,0 0}}
 .sheet h2{font:400 15px/1.4 var(--font-pixel);margin:0;text-align:center}
 .sheet p,.sheet li{line-height:1.5;margin:0}
-.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.sheet ul,.sheet ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .btn{border:0;border-radius:12px;padding:13px 16px;font:700 15px var(--font-body);cursor:pointer;background:var(--accent);color:var(--on-accent)}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .btn.danger{background:var(--danger);color:#fff}
@@ -205,8 +205,8 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 .splash-version{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;font:400 9px/1 var(--font-pixel);color:var(--muted);opacity:.7}
 .splash-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .splash .btn.ghost{animation:none;font:400 11px/1.4 var(--font-pixel);padding:14px 20px}
-#playDaily{display:flex;align-items:center;justify-content:center;gap:10px}
-#playDaily svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
+#playDaily,#install:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}
+#playDaily svg,#install svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
 .bonus .badge svg{width:12px;height:12px;vertical-align:-1px}
 .bonus.locked .tile svg{opacity:.5}
 .pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}

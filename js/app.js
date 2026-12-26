@@ -692,6 +692,26 @@ function openSettings() {
   $("yes").onclick = () => { const { lang, pro, proDefault, sound, char } = S; S = defaultState(); Object.assign(S, { lang, pro, proDefault, sound, char }); save(); closeModal(); startLevel(1); };
 }
 
+/* ---------- Installation (version web) ---------- */
+// Le bouton n'apparaît que dans un navigateur : ni dans les apps des stores (data-build), ni si le jeu est déjà installé.
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const canInstall = () => !document.documentElement.dataset.build && !installed();
+// Chrome Android propose l'installation directe : on garde l'événement pour le bouton « Installer maintenant ».
+let installPrompt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+addEventListener("appinstalled", () => { installPrompt = null; $("install").hidden = true; closeModal(); });
+function showInstall() {
+  const steps = os => `<h3>${t(`install.${os}`)}</h3><ol>${[1, 2, 3].map(k => `<li>${t(`install.${os}.${k}`)}</li>`).join("")}</ol>`;
+  // La plateforme de l'appareil en premier.
+  const order = /android/i.test(navigator.userAgent) ? ["android", "ios"] : ["ios", "android"];
+  openModal(`<h2>${t("install.title")}</h2><p>${t("install.lead")}</p>
+    ${installPrompt ? `<button class="btn" id="installNow">${t("install.now")}</button>` : ""}
+    ${order.map(steps).join("")}
+    <button class="btn${installPrompt ? " ghost" : ""}" id="ok">${t("hint.ok")}</button>`);
+  $("ok").onclick = closeModal;
+  if (installPrompt) $("installNow").onclick = () => { installPrompt.prompt(); installPrompt = null; closeModal(); };
+}
+
 /* ---------- Écran d'accueil ---------- */
 // Défilé et mini-grille 4×4 résolue (4 zones, 4 personnages), redessinés quand le personnage change.
 function renderSplashChars() {
@@ -720,6 +740,8 @@ function setupSplash(firstVisit) {
   document.querySelectorAll(".lang-toggle button").forEach(b => {
     b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); };
   });
+  $("install").hidden = !canInstall();
+  $("install").onclick = () => { play("tick"); showInstall(); };
   $("playDaily").onclick = () => {
     const sp = $("splash");
     sp.classList.add("out");
