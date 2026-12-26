@@ -614,6 +614,21 @@ function winDaily() {
   else setTimeout(show, 150);
 }
 
+// Adresse publique du jeu, fixe : dans les apps des stores, location.href est une adresse locale.
+const SITE_URL = "https://invadoku.vercel.app";
+
+// Partage natif du téléphone, sinon copie dans le presse-papiers.
+async function share(data, copied) {
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+  } catch (e) {
+    if (e.name === "AbortError") return; // fenêtre de partage fermée par le joueur
+  }
+  const text = [data.text, data.url].filter(Boolean).join("\n");
+  try { await navigator.clipboard.writeText(text); toast(copied); }
+  catch { toast(data.url || text); }
+}
+
 function shareText() {
   const r = S.daily.result;
   return t("daily.shareText", { d: shortDate(S.daily.day), time: formatTime(r.ms), errors: tn("errors", r.errors),
@@ -628,14 +643,7 @@ function showDailyResult({ again = false } = {}) {
     <button class="btn" id="dailyShare">${t("daily.share")}</button>
     <button class="btn ghost" id="dailyBack">${t("daily.back")}</button>
     <button class="btn ghost" id="winStats">${t("win.stats")}</button>`, { lock: true });
-  $("dailyShare").onclick = async () => {
-    const text = shareText();
-    try {
-      if (navigator.share) { await navigator.share({ text }); return; }
-    } catch { /* partage annulé ou refusé : on copie */ }
-    try { await navigator.clipboard.writeText(text); toast(t("daily.copied")); }
-    catch { toast(text); }
-  };
+  $("dailyShare").onclick = () => share({ text: shareText() }, t("daily.copied"));
   $("dailyBack").onclick = () => { closeModal(); startLevel(S.level); };
   $("winStats").onclick = () => showStats(showDailyResult);
 }
@@ -742,6 +750,7 @@ function setupSplash(firstVisit) {
   });
   $("install").hidden = !canInstall();
   $("install").onclick = () => { play("tick"); showInstall(); };
+  $("share").onclick = () => { play("tick"); share({ title: "Invadoku", text: t("share.text"), url: SITE_URL }, t("share.copied")); };
   $("playDaily").onclick = () => {
     const sp = $("splash");
     sp.classList.add("out");

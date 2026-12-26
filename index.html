@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-version="0.9.29">
+<html lang="fr" data-version="0.9.30">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -69,7 +69,10 @@
   <div class="splash-actions">
     <button class="btn" id="play">Jouer</button>
     <button class="btn ghost" id="playDaily" data-i18n="splash.daily"><span data-pix="sun"></span>Grille du jour</button>
-    <button class="btn ghost" id="install" data-i18n="splash.install" hidden><span data-pix="install"></span>Installer</button>
+    <div class="splash-row">
+      <button class="btn ghost" id="install" data-i18n="splash.install" hidden><span data-pix="install"></span>Installer</button>
+      <button class="btn ghost" id="share" data-i18n="splash.share"><span data-pix="share"></span>Partager</button>
+    </div>
   </div>
   <p class="small" data-i18n="splash.tagline">Un envahisseur par ligne, colonne et zone</p>
   <p class="splash-version" id="splashVersion" aria-hidden="true"></p>

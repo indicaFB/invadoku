@@ -24,6 +24,7 @@ const ICONS = {
   star: ["...X...", "..XXX..", "XXXXXXX", ".XXXXX.", ".XX.XX.", "X.....X"],
   learn: ["XXX.XXX", "X.XXX.X", "X..X..X", "X..X..X", "X..X..X", "XXXXXXX"],
   install: ["...X...", "...X...", ".X.X.X.", "..XXX..", "...X...", ".......", "XXXXXXX"],
+  share: [".....XX", "...XXXX", "XXX..XX", "XX.....", "XXX..XX", "...XXXX", ".....XX"],
   fill: ["X.X.X.X", ".X...X.", "X.X.X.X", ".......", "X.X.X.X", ".X...X.", "X.X.X.X"],
   bulb: ["...XXXX...", "..X....X..", ".X..X...X.", ".X.X....X.", ".X......X.", "..X....X..", "...X..X...", "...XXXX...", "..........", "...XXXX...", "....XX...."],
 };
