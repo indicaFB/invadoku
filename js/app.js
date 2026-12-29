@@ -39,14 +39,32 @@ function tickTime() {
   if (timer.running && S.game?.run && now - timer.lastInput < 90000) S.game.run.ms += Math.min(now - timer.last, 90000);
   timer.last = now;
 }
-function startTimer() { timer.running = true; timer.last = timer.lastInput = Date.now(); }
+function startTimer() { timer.running = true; timer.last = timer.lastInput = Date.now(); keepAwake(true); }
 document.addEventListener("visibilitychange", () => {
   tickTime();
   timer.running = !document.hidden && $("splash").hidden;
   save();
+  keepAwake(true);
 });
-document.addEventListener("pointerdown", () => { tickTime(); timer.lastInput = Date.now(); }, true);
-setInterval(tickTime, 5000);
+document.addEventListener("pointerdown", () => { tickTime(); timer.lastInput = Date.now(); keepAwake(true); }, true);
+setInterval(() => { tickTime(); keepAwake(); }, 5000);
+
+// Écran maintenu allumé pendant la partie. Après 10 min sans geste, la veille normale du téléphone reprend.
+// Le système coupe le verrou quand la page est masquée : il est redemandé au retour.
+const AWAKE_IDLE = 10 * 60000;
+const awake = { lock: null, pending: false, last: 0 };
+async function keepAwake(active = false) {
+  if (active) awake.last = Date.now();
+  const wanted = () => timer.running && !document.hidden && Date.now() - awake.last < AWAKE_IDLE;
+  if (!wanted()) { awake.lock?.release().catch(() => {}); awake.lock = null; return; }
+  if (!navigator.wakeLock || awake.pending || (awake.lock && !awake.lock.released)) return;
+  awake.pending = true;
+  try {
+    awake.lock = await navigator.wakeLock.request("screen");
+  } catch { /* refusé (économie d'énergie, par exemple) : nouvel essai au prochain passage */ }
+  awake.pending = false;
+  if (!wanted()) keepAwake();
+}
 
 function startLevel(level, { animate = true } = {}) {
   clearHint();

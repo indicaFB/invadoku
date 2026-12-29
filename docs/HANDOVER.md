@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 26/12/2026, version **0.9.32**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 29/12/2026, version **0.9.33**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
@@ -14,6 +14,7 @@
 - **0.9.30** : bouton « Partager » sur l'écran d'accueil (web et apps), à côté d'Installer : partage natif avec texte et lien (`SITE_URL` dans `js/app.js`, à changer si le jeu change d'adresse), sinon copie du lien. Fonction `share()` commune avec la grille du jour ; fermer la fenêtre de partage ne copie plus rien. `.toast` passe en `z-index:40` pour s'afficher au-dessus de l'accueil.
 - **0.9.31** : « Partager » devient une icône pixel seule, centrée en bas de l'accueil (`.splash-share`) ; Installer reprend toute la largeur. Contenu de l'accueil resserré sous 640 px de haut.
 - **0.9.32** : icône Partager redessinée en 11×11 (trois points reliés) et suivie du texte « Partager », car l'icône seule n'était pas claire.
+- **0.9.33** : l'écran reste allumé pendant la partie (`keepAwake()` dans `js/app.js`, API Screen Wake Lock ; iPhone : iOS 16.4 minimum, 18.4 si le jeu est installé sur l'écran d'accueil). Veille normale sur l'accueil et après 10 min sans geste. À vérifier sur appareil dans les apps Capacitor.
 - **Sur le Mac, `git fetch` avant de travailler** : les sessions cloud poussent sur `main`, le dossier local peut avoir plusieurs versions de retard (le 08/12 : local en 0.9.15, Vercel en 0.9.20).
 
 ## 1. Le jeu en bref
