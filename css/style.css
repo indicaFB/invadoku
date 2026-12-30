@@ -214,12 +214,6 @@ h1{font:400 clamp(15px,4.4vw,20px)/1.2 var(--font-pixel);white-space:nowrap;marg
 @media (max-height:480px){.splash-share{left:max(16px,env(safe-area-inset-left,0px));transform:none}}
 #playDaily,#install:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}
 #playDaily svg,#install svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
-.bonus .badge svg{width:12px;height:12px;vertical-align:-1px}
-.bonus.locked .tile svg{opacity:.5}
-.pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.pro-list li{display:flex;gap:10px;align-items:center}
-.pro-list li svg{width:14px;height:14px;color:var(--accent);flex:none}
-.big-star{width:56px;height:56px;margin:0 auto;color:#FFE14D}
 .lang-toggle{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
 .lang-toggle button{font:400 11px/1 var(--font-pixel);padding:10px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .lang-toggle button[aria-checked="true"]{background:var(--accent);color:var(--on-accent)}

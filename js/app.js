@@ -9,14 +9,12 @@ import { play, setSoundEnabled } from "./sound.js";
 import { t, tn, fmt, pct, setLang, getLang, detectLang, translatePage } from "./i18n.js";
 import { newRun, recordWin, improved, summary, formatTime, currentStreak, dayKey, HISTORY } from "./stats.js";
 import { factFor } from "./facts.js";
-import { hintDecision, hintsLocked, learningLeft, FREE_LEVELS, store, DEV_UNLOCK, godTracker, applyTestDefault } from "./pro.js";
 
 const $ = id => document.getElementById(id);
 const grid = $("grid");
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let S = loadState();
-if (applyTestDefault(S)) saveState(S);
 let P = null;          // grille courante { n, reg, sol, score, level }
 let cellEls = [];
 const save = () => { tickTime(); saveState(S); checkFollow(); };
@@ -164,12 +162,8 @@ function renderHUD() {
   const placed = S.game.cells.filter(s => s === INVADER).length;
   [...$("counter").children].forEach((el, k) => el.classList.toggle("off", k >= placed));
   renderProgress();
-  const locked = hintsLocked(S), left = learningLeft(S);
-  $("cHint").innerHTML = locked ? iconSVG("lock") : S.learning ? (left === Infinity ? "∞" : String(left)) : String(S.bonus.hint);
-  $("bHint").classList.toggle("locked", locked);
-  $("bHint").classList.toggle("empty", !locked && (S.learning ? left === 0 : !S.bonus.hint));
-  $("bHint").setAttribute("aria-label", locked ? t("hint.locked") : t("hint"));
-  $("proLabel").textContent = t(S.pro ? "menu.proOn" : "menu.pro");
+  $("cHint").innerHTML = S.learning ? "∞" : String(S.bonus.hint);
+  $("bHint").classList.toggle("empty", !S.learning && !S.bonus.hint);
   $("btnLearning").setAttribute("aria-checked", String(S.learning));
   $("soundState").textContent = S.sound ? "ON" : "OFF";
   $("soundState").classList.toggle("on", S.sound);
@@ -318,7 +312,7 @@ grid.addEventListener("pointercancel", () => { drag = null; save(); });
 /* ---------- Indice ---------- */
 
 // Indice en deux temps : 1) où regarder (on peut chercher seul), 2) le raisonnement pas à pas.
-// Un indice payé reste disponible gratuitement tant que la grille n'a pas changé.
+// Un indice déjà demandé reste disponible sans en reprendre un tant que la grille n'a pas changé.
 let pendingHint = null; // { hint, sig, level }
 const boardSig = () => S.game.cells.join("");
 
@@ -376,13 +370,9 @@ function showSteps(h) {
 $("bHint").onclick = () => {
   if (S.game.hearts <= 0) return;
   if (pendingHint && pendingHint.level === gameKey() && pendingHint.sig === boardSig()) return showSteps(pendingHint.hint);
-  const d = hintDecision(S);
-  if (d.kind === "locked") return showPro("hint");
-  if (d.kind === "learningOut") return showPro("learning");
-  if (d.kind === "empty") return toast(t("hint.none"));
+  if (!S.learning && S.bonus.hint <= 0) return toast(t("hint.none"));
   const hint = findHint(P, S.game.cells, getLang());
-  if (d.kind === "stock") S.bonus.hint--;
-  if (d.consume) S.learningUsed++;
+  if (!S.learning) S.bonus.hint--; // Comprendre : illimité
   S.game.run.hints++;
   if (S.learning) S.game.run.hintsLearning++;
   renderHUD(); save();
@@ -394,7 +384,7 @@ $("explainSelf").onclick = () => { $("explain").hidden = true; document.body.cla
 $("explainOk").onclick = clearHint;
 
 // Remplir : barre toutes les cases vides bloquées par les envahisseurs posés (ligne, colonne, zone, voisines).
-// Gratuit et illimité : les envahisseurs posés sont forcément justes, donc ces croix aussi.
+// Illimité : les envahisseurs posés sont forcément justes, donc ces croix aussi.
 $("bFill").onclick = () => {
   if (!S.game || S.game.hearts <= 0) return;
   const G = S.game;
@@ -465,8 +455,7 @@ function win() {
       <button class="btn ghost" id="winStats">${t("win.stats")}</button>`, { lock: true });
     $("next").onclick = () => {
       closeModal();
-      // Après le niveau 10, sans achat : proposer Pro une fois, puis continuer.
-      const go = () => level === FREE_LEVELS && !S.pro ? showPro("milestone", () => startLevel(S.level)) : startLevel(S.level);
+      const go = () => startLevel(S.level);
       const fact = factFor(level);
       if (fact) showFact(fact, level + 1, go); else go();
     };
@@ -520,11 +509,9 @@ $("btnSound").onclick = () => {
 
 $("btnLearning").onclick = () => {
   play("tick");
-  if (!S.learning && learningLeft(S) === 0) return showPro("learning");
   S.learning = !S.learning;
   save(); renderHUD();
-  if (!S.learning) return toast(t("learning.off"));
-  toast(S.pro ? t("learning.on") : tn("learnLeft", learningLeft(S)));
+  toast(t(S.learning ? "learning.on" : "learning.off"));
 };
 
 /* ---------- Stats ---------- */
@@ -563,35 +550,6 @@ function showStats(onClose) {
   $("ok").onclick = () => (onClose ? onClose() : closeModal());
 }
 $("btnStats").onclick = () => showStats();
-
-/* ---------- Invadoku Pro ---------- */
-// reason : "milestone" (fin du niveau 10), "hint" (indice verrouillé), "learning" (Comprendre épuisé), "menu".
-function showPro(reason = "menu", after) {
-  setMenu(false);
-  const done = () => { closeModal(); after?.(); };
-  if (S.pro) { toast(t("pro.active")); return after?.(); }
-  play("hint");
-  const item = k => `<li>${iconSVG("star")}<span>${t(`pro.b${k}`)}</span></li>`;
-  openModal(`<div class="big-star">${iconSVG("star")}</div><h2>${t("pro.title")}</h2>
-    <p class="small">${t(`pro.lead.${reason}`)}</p>
-    <ul class="pro-list">${[1, 2, 3, 4].map(item).join("")}</ul>
-    <button class="btn" id="proBuy">${t("pro.buy", { price: t("pro.price") })}</button>
-    <button class="btn ghost" id="proRestore">${t("pro.restore")}</button>
-    <button class="btn ghost" id="proLater">${t("pro.later")}</button>
-    ${store.simulated ? `<p class="small">${t("pro.simulated")}</p>` : ""}`, { lock: true });
-  $("proBuy").onclick = async () => {
-    const r = await store.purchase();
-    if (!r.ok) return;
-    S.pro = true; save(); renderHUD(); play("applied"); toast(t("pro.thanks")); done();
-  };
-  $("proRestore").onclick = async () => {
-    const r = await store.restore();
-    if (r.ok && r.owned) { S.pro = true; save(); renderHUD(); toast(t("pro.thanks")); done(); }
-    else toast(t("pro.restoreNone"));
-  };
-  $("proLater").onclick = done;
-}
-$("btnPro").onclick = () => showPro("menu");
 
 /* ---------- Grille du jour ---------- */
 const shortDate = day => { const [, m, d] = day.split("-"); return getLang() === "en" ? `${m}/${d}` : `${d}/${m}`; };
@@ -684,9 +642,6 @@ function openSettings() {
     <div class="row"><span>${t("settings.char")}</span>
       <div class="lang-toggle inline char-toggle" role="radiogroup" aria-label="${t("settings.char")}">${CHARS.map(c =>
         `<button role="radio" data-char="${c}" aria-checked="${c === S.char}" aria-label="${t("settings.char." + c)}">${charSVG(c)}</button>`).join("")}</div></div>
-    <div class="row"><span>Invadoku Pro</span>
-      ${S.pro ? `<span class="pill on">${t("settings.proOn")}</span>` : `<button class="btn" id="proOpen">${t("settings.proUnlock")}</button>`}</div>
-    ${DEV_UNLOCK && S.pro ? `<button class="btn ghost" id="proReset">${t("settings.proReset")}</button>` : ""}
     <a class="btn ghost" id="contact" href="${mail}">${t("settings.contact")}</a>
     <button class="btn ghost" id="reset">${t("settings.reset")}</button>
     <div id="confirm" hidden><p class="small">${t("settings.confirm")}</p>
@@ -709,13 +664,9 @@ function openSettings() {
       render(); renderSplashChars(); openSettings();
     };
   });
-  if ($("proOpen")) $("proOpen").onclick = () => showPro("menu", openSettings);
-  // Test seulement (DEV_UNLOCK) : remet l'achat Pro à zéro pour revoir le parcours d'achat.
-  if ($("proReset")) $("proReset").onclick = () => { S.pro = false; save(); renderHUD(); play("erase"); toast(t("settings.proResetDone")); openSettings(); };
   $("reset").onclick = () => { $("confirm").hidden = false; };
   $("no").onclick = () => { $("confirm").hidden = true; };
-  // L'achat Pro est conservé : il appartient au joueur, pas à la progression.
-  $("yes").onclick = () => { const { lang, pro, proDefault, sound, char } = S; S = defaultState(); Object.assign(S, { lang, pro, proDefault, sound, char }); save(); closeModal(); startLevel(1); };
+  $("yes").onclick = () => { const { lang, sound, char } = S; S = defaultState(); Object.assign(S, { lang, sound, char }); save(); closeModal(); startLevel(1); };
 }
 
 /* ---------- Installation (version web) ---------- */
@@ -753,16 +704,6 @@ function setupSplash(firstVisit) {
   renderSplashChars();
   $("splashVersion").textContent = `v${document.documentElement.dataset.version || ""}`;
   renderPlayLabel();
-  if (DEV_UNLOCK) {
-    const god = godTracker();
-    $("splashGrid").addEventListener("pointerdown", e => {
-      const cell = [...$("splashGrid").children].indexOf(e.target.closest("i"));
-      if (cell < 0 || !god(cell)) return;
-      S.pro = !S.pro; save(); renderHUD();
-      play(S.pro ? "applied" : "erase");
-      toast(S.pro ? "God mode : Pro ON" : "God mode : Pro OFF");
-    });
-  }
   document.querySelectorAll(".lang-toggle button").forEach(b => {
     b.onclick = () => { S.lang = b.dataset.lang; save(); applyLang(); };
   });

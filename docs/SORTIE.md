@@ -31,22 +31,6 @@ Emballer le même code avec Capacitor :
 
 Fait : Capacitor 8, projets `ios/` et `android/`, identifiant `app.invadoku`, `npm run cap:sync`. Reste : générer les icônes aux formats des stores.
 
-## 4. Modèle économique (en place dans le code)
+## 4. Modèle économique
 
-| | Sans achat | Invadoku Pro (achat unique, 3,99 €) |
-|---|---|---|
-| Niveaux 1 à 10 | Indices (6 au départ, +1 tous les 2 niveaux) | Pareil |
-| Niveau 11 et suivants | On joue, sans indice | Indices |
-| Mode Comprendre | 5 utilisations au total | Illimité |
-| Grille du jour, stats, partage | Oui | Oui |
-| Publicité | Jamais | Jamais |
-
-L'offre Pro s'affiche à la fin du niveau 10, en touchant un indice verrouillé, quand Comprendre est épuisé, et dans le menu.
-« Réinitialiser la progression » conserve l'achat.
-
-### À brancher à l'emballage (Capacitor)
-- [x] **Couper le god mode** : fait automatiquement par `npm run build:web` dans les apps (Apple refuse les fonctions cachées, règle 2.3.1).
-- Remplacer `store` dans `js/pro.js` par le module d'achat (RevenueCat ou `cordova-plugin-purchase`), produit non consommable `invadoku_pro`.
-- Afficher le prix renvoyé par le store à la place de `pro.price` (prix local et devise).
-- Garder le bouton « Restaurer mes achats » (exigé par Apple et Google).
-- Activer le partage familial sur l'achat (App Store Connect).
+Aucun achat dans le jeu depuis la 0.9.34 : tous les niveaux et le mode Comprendre sont ouverts à tous, sans limite. Jamais de publicité.

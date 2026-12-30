@@ -1,6 +1,6 @@
 # Passation : Invadoku, préparation de la sortie sur les stores
 
-État au 29/12/2026, version **0.9.33**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
+État au 30/12/2026, version **0.9.34**, branche **`main`** (web en ligne sur Vercel + emballage Capacitor iOS/Android). Ce fichier suffit pour reprendre le projet dans une nouvelle session.
 
 - **Une seule source : `main`.** La version Vercel est celle qui part sur les stores (`npm run build:web` en tire `www/` pour les apps). La branche `feat/capacitor` est fusionnée dans `main` depuis la 0.9.14 : ne plus travailler dessus.
 - **Règle de Fred : chaque modification va sur Vercel.** Après chaque changement testé : version +1, commit, envoi sur `main` (voir § 5 « Mise en ligne »), pour qu'il puisse jouer à la nouvelle version tout de suite.
@@ -15,6 +15,7 @@
 - **0.9.31** : « Partager » devient une icône pixel seule, centrée en bas de l'accueil (`.splash-share`) ; Installer reprend toute la largeur. Contenu de l'accueil resserré sous 640 px de haut.
 - **0.9.32** : icône Partager redessinée en 11×11 (trois points reliés) et suivie du texte « Partager », car l'icône seule n'était pas claire.
 - **0.9.33** : l'écran reste allumé pendant la partie (`keepAwake()` dans `js/app.js`, API Screen Wake Lock ; iPhone : iOS 16.4 minimum, 18.4 si le jeu est installé sur l'écran d'accueil). Veille normale sur l'accueil et après 10 min sans geste. À vérifier sur appareil dans les apps Capacitor.
+- **0.9.34** : offre Pro supprimée (écran d'achat, menu, réglages, limites, god mode, `js/pro.js`). Comprendre est activé par défaut, illimité ; le bouton reste. Schéma de sauvegarde 5 : Comprendre est activé une fois sur les appareils existants, puis le choix du joueur est gardé. Les notes 0.9.27 et antérieures sur Pro ne s'appliquent plus.
 - **Sur le Mac, `git fetch` avant de travailler** : les sessions cloud poussent sur `main`, le dossier local peut avoir plusieurs versions de retard (le 08/12 : local en 0.9.15, Vercel en 0.9.20).
 
 ## 1. Le jeu en bref
@@ -43,56 +44,46 @@ Règle : un envahisseur par ligne, par colonne et par zone de couleur ; deux env
 | Sons | Chiptune synthétisé en Web Audio, aucun fichier (`js/sound.js`). Son ON/OFF dans le menu |
 | Hors ligne | Service worker (`sw.js`), polices locales (OFL) |
 | Écran d'accueil | Logo animé, sélecteur FR/EN, boutons Jouer, Grille du jour (icône soleil) et Installer (web seulement), Partager (icône et texte) en bas au centre, numéro de version en bas à droite |
-| Réglages | Aller au niveau (bouton Valider à droite du champ), langue FR/EN, Invadoku Pro (Débloquer / Activé), « Réinitialiser les achats (test) » si `DEV_UNLOCK`, contact développeur (mailto, objet avec la version), réinitialiser la progression, version |
+| Réglages | Aller au niveau (bouton Valider à droite du champ), langue FR/EN, contact développeur (mailto, objet avec la version), réinitialiser la progression, version |
 
-## 3. Modèle économique (codé, achat simulé)
+## 3. Modèle économique
 
-| | Sans achat | Invadoku Pro (achat unique, 3,99 € / $3.99) |
-|---|---|---|
-| Niveaux 1 à 10 | Indices : 6 au départ, +1 tous les 2 niveaux | Pareil |
-| Niveau 11 et suivants | Le jeu continue, bouton Indice verrouillé (cadenas) | Indices |
-| Mode Comprendre | 5 utilisations au total, à vie, en plus des indices gagnés | Illimité |
-| Pub | Jamais | Jamais |
+Aucun achat, aucune limite, aucune publicité (depuis la 0.9.34).
 
-- Offre affichée : passage niveau 10 → 11 (une fois), indice verrouillé, Comprendre épuisé, menu « Invadoku Pro ».
-- Écran Pro : Débloquer, **Restaurer mes achats**, Plus tard.
-- Règles dans `js/pro.js` (fonctions pures, testées). L'objet `store` y est **simulé** : c'est le point de branchement de l'achat réel.
-- **God mode de test** : sur l'écran d'accueil, toucher dans l'ordre les 4 envahisseurs de la mini-grille (haut → bas) en < 4 s → Pro ON/OFF. Actif sur la version web uniquement : `npm run build:web` le coupe (`DEV_UNLOCK = false`) dans les apps des stores (règle Apple 2.3.1), un test le vérifie.
+- **Comprendre activé** (par défaut) : indices illimités.
+- **Comprendre désactivé** par le joueur : réserve d'indices, 6 au départ, +1 tous les 2 niveaux.
 
 ## 4. Prochaine étape : sortie sur les stores
 
-Décisions déjà prises : Capacitor 8 (même code web), identifiant d'app **`app.invadoku`** (définitif après la 1re publication), achat unique non consommable `invadoku_pro`, pas de pub, pas de compte, pas de serveur.
+Décisions déjà prises : Capacitor 8 (même code web), identifiant d'app **`app.invadoku`** (définitif après la 1re publication), aucun achat, pas de pub, pas de compte, pas de serveur.
 
 | # | Tâche | Notes |
 |---|---|---|
 | 1 | ~~Emballage Capacitor (iOS + Android)~~ **fait** | `capacitor.config.json`, dossiers `ios/` (Swift Package Manager, sans CocoaPods) et `android/`. `tools/build-web.mjs` prépare `www/` (sans `tests/`, `tools/`, `docs/`). Portrait seul sur iPhone et Android ; iPad garde toutes les orientations |
-| 2 | Achat réel | Remplacer `store` dans `js/pro.js`. **Recommandé : plugin direct** (`cordova-plugin-purchase`) plutôt que RevenueCat, qui envoie des données à ses serveurs (casserait « aucune donnée, aucun serveur »). Afficher le prix local renvoyé par le store au lieu de la clé `pro.price`. Garder « Restaurer ». Nécessite le compte Apple régularisé (§ 4 bis) |
-| 3 | ~~`DEV_UNLOCK = false` dans le build store~~ **fait** | Automatique dans `www/` (`tools/build-web.mjs`), testé |
 | 4 | ~~Service worker~~ **fait** | Pas copié dans `www/` ; `data-build="native"` empêche son enregistrement |
 | 5 | Icônes et écrans de lancement | `npm run icons` génère les PNG web ; il faut les formats iOS/Android (ex. `@capacitor/assets`) |
 | 6 | Fiches des stores | Nom, sous-titre, description FR/EN, mots-clés, captures (tailles imposées), catégorie Jeux > Réflexion |
 | 7 | Confidentialité | Page publique courte : aucune donnée collectée. App Privacy (Apple) et Data safety (Google) : « aucune donnée » |
-| 8 | Comptes | Apple : **abonné**, mais compte à régulariser (§ 4 bis). Google Play (25 $ une fois) : **pas encore créé** ; un compte personnel neuf doit faire un **test fermé de 12 testeurs pendant 14 jours** avant la production. Small Business Program Apple (15 %) : à demander |
-| 9 | Vérifications | Nom « Invadoku » (INPI, EUIPO, WIPO ; proximité avec « Space Invaders », marque Taito), domaine, partage familial sur l'achat |
-| 10 | Tests sur appareils | Simulateur iPhone : **fait** le 29/11 (accueil, règles, grille, double tap, sauvegarde). Reste sur vrais appareils via TestFlight et test fermé Play : achat, restauration, hors ligne, sons en mode silencieux, partage de la grille du jour, god mode absent |
+| 8 | Comptes | Apple : **abonné**, mais compte à régulariser (§ 4 bis). Google Play (25 $ une fois) : **pas encore créé** ; un compte personnel neuf doit faire un **test fermé de 12 testeurs pendant 14 jours** avant la production. |
+| 9 | Vérifications | Nom « Invadoku » (INPI, EUIPO, WIPO ; proximité avec « Space Invaders », marque Taito), domaine |
+| 10 | Tests sur appareils | Simulateur iPhone : **fait** le 29/11 (accueil, règles, grille, double tap, sauvegarde). Reste sur vrais appareils via TestFlight et test fermé Play : hors ligne, sons en mode silencieux, partage de la grille du jour |
 
-Questions encore ouvertes : prix final par pays ; nom du développeur affiché (dépend de la réponse d'Apple, § 4 bis) ; **iPad oui ou non** (si oui, captures iPad obligatoires ; « iPhone seulement » simplifie la fiche) ; écran de lancement (reprendre le logo animé ?).
+Questions encore ouvertes : nom du développeur affiché (dépend de la réponse d'Apple, § 4 bis) ; **iPad oui ou non** (si oui, captures iPad obligatoires ; « iPhone seulement » simplifie la fiche) ; écran de lancement (reprendre le logo animé ?).
 
-Ordre proposé pour la suite : vérifier le nom (9) → icônes et écran de lancement (5) → achat réel (2, après régularisation du compte) → confidentialité (7) → fiches (6) → TestFlight / test fermé Play (10).
+Ordre proposé pour la suite : vérifier le nom (9) → icônes et écran de lancement (5) → confidentialité (7) → fiches (6) → TestFlight / test fermé Play (10).
 
 ## 4 bis. Côté Fred : où on en est
 
 **Compte Apple Developer** : abonnement payé le 29/11/2026 (contrat apps gratuites actif jusqu'au 29/11/2027). **Problème** : le compte (équipe) s'appelle **microStory**, une société **fermée**, avec son ancienne adresse ; Invadoku serait affiché « par microStory ». L'ancienne app **« microStory – micro lecture » (iOS 1.3.8) est toujours en vente** sur ce compte. Ne **pas** supprimer ce compte : c'est celui qui vient d'être renouvelé.
 - Le 29/11, Fred a écrit au support Apple Developer (Membership and Account) : convertir le compte en **compte individuel** à son nom, sinon rembourser le renouvellement pour se réinscrire en particulier ; et retirer de la vente l'app microStory. **Réponse attendue.**
-- **En pause d'ici là** : contrat Paid Apps (l'ancien a expiré en 2021) et statut de commerçant UE (DSA : coordonnées affichées publiquement en Europe, prévoir un e-mail dédié).
+- Le contrat Paid Apps n'est plus nécessaire : le jeu n'a pas d'achat. Reste le statut de commerçant UE (DSA) à déclarer.
 
 | Étape | État |
 |---|---|
-| 1/5 Installer Xcode | **Fait** : Xcode 27.2, licence acceptée, simulateur iOS 27.2 installé |
-| 2/5 Régulariser le compte Apple | **En attente** de la réponse du support |
-| 3/5 Signer Paid Apps (banque, W-8BEN avec convention France–USA) | Après l'étape 2 |
-| 4/5 Réserver l'identifiant `app.invadoku` (developer.apple.com → Identifiers, In-App Purchase coché) et demander le Small Business Program | Après l'étape 2 |
-| 5/5 Créer la fiche de l'app dans App Store Connect (nom, langue, SKU) | Après la vérification du nom (tâche 9) |
+| 1/4 Installer Xcode | **Fait** : Xcode 27.2, licence acceptée, simulateur iOS 27.2 installé |
+| 2/4 Régulariser le compte Apple | **En attente** de la réponse du support |
+| 3/4 Réserver l'identifiant `app.invadoku` (developer.apple.com → Identifiers) | Après l'étape 2 |
+| 4/4 Créer la fiche de l'app dans App Store Connect (nom, langue, SKU) | Après la vérification du nom (tâche 9) |
 
 Android Studio n'est pas installé sur le Mac (nécessaire pour tester Android).
 
@@ -102,25 +93,24 @@ Projet Android prêt dans `android/` (identifiant `app.invadoku`, minSdk 24, tar
 
 | Étape | Quoi | Notes |
 |---|---|---|
-| 1/8 | Créer le compte **Google Play Console** (play.google.com/console) | 25 $ une fois. Compte **personnel** : vérification d'identité (pièce + téléphone Android). Nom du développeur affiché publiquement : à choisir |
-| 2/8 | Installer **Android Studio** sur le Mac | Indispensable pour compiler. Puis `npm install` et `npm run cap:android` (ouvre le projet) |
-| 3/8 | Lancer l'app dans l'**émulateur** Android | Vérifier : accueil, grille, double tap (pas de zoom), Remplir, Réglages, sauvegarde après fermeture, son, retour arrière Android |
-| 4/8 | Créer la **clé de signature** (upload key) | Android Studio › Build › Generate Signed App Bundle › Create new. **Sauvegarder le fichier .jks et ses mots de passe hors du dépôt** (gestionnaire de mots de passe) : sans elle, plus de mise à jour possible. Activer « Play App Signing » (proposé par défaut) |
-| 5/8 | Créer l'app dans Play Console | Nom « Invadoku », langue par défaut français, jeu, gratuit. Remplir : catégorie Réflexion, public cible (pas « enfants » pour éviter les règles Familles), classification du contenu, **Sécurité des données : aucune donnée collectée ni partagée**, page de confidentialité publique (à créer, tâche 7) |
-| 6/8 | Envoyer un premier **AAB** en **test fermé** | Build › Generate Signed App Bundle (release). Compte personnel neuf : **12 testeurs pendant 14 jours d'affilée** avant d'avoir accès à la production. Lancer ce test tôt : c'est le délai le plus long |
-| 7/8 | Brancher l'**achat réel** `invadoku_pro` | Nécessite un compte marchand Google (profil de paiement) dans Play Console. Plugin direct (`cordova-plugin-purchase`), produit « achat unique » `invadoku_pro`. Tester avec les testeurs de licence |
-| 8/8 | Fiche du store et passage en **production** | Icône 512×512, image de présentation 1024×500, au moins 2 captures téléphone, descriptions FR/EN |
+| 1/7 | Créer le compte **Google Play Console** (play.google.com/console) | 25 $ une fois. Compte **personnel** : vérification d'identité (pièce + téléphone Android). Nom du développeur affiché publiquement : à choisir |
+| 2/7 | Installer **Android Studio** sur le Mac | Indispensable pour compiler. Puis `npm install` et `npm run cap:android` (ouvre le projet) |
+| 3/7 | Lancer l'app dans l'**émulateur** Android | Vérifier : accueil, grille, double tap (pas de zoom), Remplir, Réglages, sauvegarde après fermeture, son, retour arrière Android |
+| 4/7 | Créer la **clé de signature** (upload key) | Android Studio › Build › Generate Signed App Bundle › Create new. **Sauvegarder le fichier .jks et ses mots de passe hors du dépôt** (gestionnaire de mots de passe) : sans elle, plus de mise à jour possible. Activer « Play App Signing » (proposé par défaut) |
+| 5/7 | Créer l'app dans Play Console | Nom « Invadoku », langue par défaut français, jeu, gratuit. Remplir : catégorie Réflexion, public cible (pas « enfants » pour éviter les règles Familles), classification du contenu, **Sécurité des données : aucune donnée collectée ni partagée**, page de confidentialité publique (à créer, tâche 7) |
+| 6/7 | Envoyer un premier **AAB** en **test fermé** | Build › Generate Signed App Bundle (release). Compte personnel neuf : **12 testeurs pendant 14 jours d'affilée** avant d'avoir accès à la production. Lancer ce test tôt : c'est le délai le plus long |
+| 7/7 | Fiche du store et passage en **production** | Icône 512×512, image de présentation 1024×500, au moins 2 captures téléphone, descriptions FR/EN |
 
-À ne pas oublier : chaque AAB envoyé doit avoir un `versionCode` plus haut que le précédent (donc bumper la version web avant chaque envoi) ; `DEV_UNLOCK` est coupé automatiquement dans `www/` ; « Réinitialiser les achats (test) » des Réglages n'apparaît donc pas dans l'app.
+À ne pas oublier : chaque AAB envoyé doit avoir un `versionCode` plus haut que le précédent (donc bumper la version web avant chaque envoi).
 
 ## 5. Travailler sur le code
 
 ```bash
 npm start          # serveur local http://localhost:8080 (+ adresse wifi pour le téléphone)
-npm test           # 49 tests (node --test) : générateur, difficulté, indices FR/EN, règles (Remplir), stats, Pro, sauvegarde, i18n, build des apps
+npm test           # tests (node --test) : générateur, difficulté, indices FR/EN, règles (Remplir), stats, sauvegarde, i18n, build des apps
 npm run artifact   # dist/invadoku.html : le jeu en une page unique (aperçu claude.ai)
 npm run icons      # icônes PNG depuis le sprite
-npm run build:web  # www/ : version des stores (sans service worker ni god mode) + version recopiée dans ios/ et android/
+npm run build:web  # www/ : version des stores (sans service worker) + version recopiée dans ios/ et android/
 npm run cap:sync   # build:web puis copie dans les projets natifs
 npm run cap:ios    # idem + ouvre Xcode (Mac avec Xcode installé)
 npm run cap:android # idem + ouvre Android Studio
@@ -131,7 +121,7 @@ npm run cap:android # idem + ouvre Android Studio
 **Conventions à respecter**
 - **Version** à changer à chaque modification visible, à 3 endroits : `package.json`, `index.html` (`data-version`), `sw.js` (`VERSION`). Sans ça, le téléphone garde l'ancienne version en cache. Les apps natives suivent seules (`npm run build:web`) ; chaque envoi à un store exige une version plus haute que le précédent.
 - Nouveau fichier JS : l'ajouter à `FILES` dans `sw.js` **et** à `MODULES` dans `tools/build-artifact.mjs` (ordre des dépendances). Les modules sont concaténés pour l'artifact : **pas deux noms de haut niveau identiques** entre modules (le build échoue sinon).
-- Sauvegarde : `js/storage.js`, schéma **4**. Tout changement de format = `SCHEMA + 1` et conversion dans `migrate()`.
+- Sauvegarde : `js/storage.js`, schéma **5**. Tout changement de format = `SCHEMA + 1` et conversion dans `migrate()`.
 - Textes : toujours via `t()` dans `js/i18n.js`, FR et EN avec les mêmes clés (un test le vérifie). Pluriels : clés `.one` / `.other` et `tn()` (0 au singulier en français).
 - Modifier `generator.js`, `rater.js`, `BANDS`, `BREATHER`, `BREATHER_SINGLES` ou `SINGLES_SLACK` change toutes les grilles (un test le signale). Un niveau sur 3 est une respiration (facile, 2 cases isolées) ; la grille du jour n'en dépend pas.
 - Thème sombre uniquement. Police pixel : Press Start 2P (attention, certains accents en majuscules s'affichent mal : éviter `text-transform: uppercase` sur cette police).
@@ -148,7 +138,7 @@ npm run cap:android # idem + ouvre Android Studio
 ```
 index.html            page unique
 css/style.css         thème sombre pixel art
-js/app.js             interface : rendu, gestes, indices, fenêtres, Pro, grille du jour, stats
+js/app.js             interface : rendu, gestes, indices, fenêtres, grille du jour, stats
 js/generator.js       grilles à solution unique
 js/rater.js           note de difficulté
 js/levels.js          progression des niveaux, grille du jour
@@ -156,7 +146,6 @@ js/rules.js           règles, états de case, cases bloquées (Remplir)
 js/hints.js           indices expliqués (FR/EN)
 js/i18n.js            textes FR/EN
 js/stats.js           statistiques
-js/pro.js             règles Pro, magasin (simulé), god mode
 js/sound.js           bruitages
 js/sprites.js         sprites pixel SVG
 js/storage.js         sauvegarde versionnée
@@ -174,5 +163,5 @@ docs/SORTIE.md        liste de sortie détaillée
 
 - Projet Vercel `invadoku`, relié au dépôt GitHub. **Production = branche `main`** : chaque version poussée sur `main` met le site public à jour automatiquement. Il doit rester en ligne et à jour à chaque version pendant la préparation des stores.
 - Toute autre branche poussée crée seulement un **aperçu** (lien séparé), protégé par connexion Vercel. Pour le vérifier depuis le Mac : `vercel curl <URL complète de l'aperçu>/chemin` (la CLI est connectée au compte ; `vercel ls invadoku` liste les déploiements).
-- `.vercelignore` garde le site identique à la version web : vérifié sur l'aperçu de `feat/capacitor` le 29/11 (jeu servi, god mode et service worker actifs, `ios/`, `android/`, `tests/` en 404).
+- `.vercelignore` garde le site identique à la version web : vérifié sur l'aperçu de `feat/capacitor` le 29/11 (jeu servi, service worker actif, `ios/`, `android/`, `tests/` en 404).
 - `feat/capacitor` est fusionnée dans `main` (0.9.14). Le `.vercelignore` reste valable : à revérifier sur le site après la fusion (jeu servi, `ios/`, `android/`, `tests/` en 404).

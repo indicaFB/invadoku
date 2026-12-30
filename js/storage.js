@@ -3,20 +3,18 @@
 import { emptyStats } from "./stats.js";
 
 const KEY = "invadoku";
-export const SCHEMA = 4;
+export const SCHEMA = 5;
 
 export const defaultState = () => ({
   schema: SCHEMA,
   level: 1,
   maxLevel: 1,
   bonus: { hint: 6 },
-  learning: false, // mode Learning : indices illimités
+  learning: true,  // mode Comprendre : indices illimités, activé par défaut
   lang: null,      // "fr" | "en" ; null = langue du navigateur
   stats: emptyStats(),
   sound: true,
   char: "invader",      // personnage affiché : "invader" | "ghost"
-  pro: false,           // achat unique effectué
-  learningUsed: 0,      // utilisations gratuites du mode Comprendre (5 max sans Pro)
   mode: "levels",       // "levels" | "daily"
   levelGame: null,      // partie de niveau mise de côté pendant la grille du jour
   daily: { day: null, game: null, done: false, result: null },
@@ -30,13 +28,13 @@ export function migrate(raw) {
   // 1 → 2 : le Radar disparaît, ajout du mode Learning.
   // 2 → 3 : ajout des statistiques (vides au départ).
   // 3 → 4 : achat Pro, compteur Comprendre, grille du jour.
+  // 4 → 5 : plus d'achat Pro ni de compteur Comprendre ; Comprendre activé pour tous, une fois.
   s.schema = SCHEMA;
-  s.learning = raw.learning === true;
+  delete s.pro; delete s.proDefault; delete s.learningUsed;
+  s.learning = raw.schema >= 5 ? raw.learning !== false : true;
   s.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : null;
   s.sound = raw.sound !== false;
   s.char = raw.char === "ghost" ? "ghost" : "invader";
-  s.pro = raw.pro === true;
-  s.learningUsed = Math.max(0, raw.learningUsed | 0);
   s.daily = { ...defaultState().daily, ...(raw.daily || {}) };
   s.mode = raw.mode === "daily" ? "daily" : "levels";
   const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};

@@ -2,7 +2,6 @@
 //   node tools/build-web.mjs  →  www/
 // Copie seulement les fichiers du jeu (pas tests/, tools/, docs/) et adapte deux points pour les stores :
 //   - pas de service worker : l'app contient déjà tous ses fichiers ;
-//   - god mode coupé (DEV_UNLOCK = false) : Apple refuse les fonctions cachées (règle 2.3.1) ;
 //   - zoom bloqué (sinon le double tap zoome la vue web iOS).
 import { cpSync, existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -24,7 +23,6 @@ export function buildWeb(out = new URL("www/", root)) {
   patch(new URL("index.html", out), '<html lang="fr" ', '<html lang="fr" data-build="native" ');
   // Dans l'app, le double tap (poser un envahisseur) déclenchait aussi le zoom de la vue web iOS.
   patch(new URL("index.html", out), "initial-scale=1, viewport-fit=cover", "initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
-  patch(new URL("js/pro.js", out), "export const DEV_UNLOCK = true;", "export const DEV_UNLOCK = false;");
   return readFileSync(new URL("index.html", out), "utf8").match(/data-version="([^"]+)"/)[1];
 }
 
@@ -58,5 +56,5 @@ export function syncNativeVersion(version) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const version = buildWeb();
   syncNativeVersion(version);
-  console.log(`www/ prêt (version ${version}, build ${buildNumber(version)}, service worker et god mode coupés)`);
+  console.log(`www/ prêt (version ${version}, build ${buildNumber(version)}, sans service worker)`);
 }

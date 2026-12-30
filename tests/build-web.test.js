@@ -14,19 +14,16 @@ test("numéro de build croissant avec la version", () => {
   assert.throws(() => buildNumber("1.100.0"));
 });
 
-test("build des stores : god mode coupé, pas de service worker ni de fichiers de dev", () => {
+test("build des stores : pas de service worker ni de fichiers de dev", () => {
   const dir = mkdtempSync(join(tmpdir(), "invadoku-www-"));
   try {
     const out = pathToFileURL(dir + "/");
     const version = buildWeb(out);
     assert.equal(version, JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
-    const pro = readFileSync(join(dir, "js/pro.js"), "utf8");
-    assert.match(pro, /export const DEV_UNLOCK = false;/);
-    assert.doesNotMatch(pro, /DEV_UNLOCK = true/);
     const html = readFileSync(join(dir, "index.html"), "utf8");
     assert.match(html, /<html[^>]* data-build="native"/);
     assert.match(html, /user-scalable=no/); // pas de zoom au double tap dans l'app
-    for (const p of ["sw.js", "tests", "tools", "docs", "package.json", "node_modules"]) assert.equal(existsSync(join(dir, p)), false, p);
+    for (const p of ["sw.js", "tests", "tools", "docs", "package.json", "node_modules", "js/pro.js"]) assert.equal(existsSync(join(dir, p)), false, p);
     for (const p of ["js/app.js", "css/style.css", "fonts/press-start-2p-400.woff2", "icons/icon-512.png"]) assert.ok(existsSync(join(dir, p)), p);
   } finally {
     rmSync(dir, { recursive: true, force: true });
